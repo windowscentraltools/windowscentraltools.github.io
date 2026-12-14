@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <title>Windows Central Social Graphic Generator</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f0f2f5; color: #333; margin: 0; padding: 30px; display: flex; justify-content: center; }
+    .container { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 1150px; display: flex; gap: 30px; }
+    
+    /* Left Side: Controls Panel */
+    .controls-panel { flex: 1; max-width: 480px; display: flex; flex-direction: column; justify-content: transform; }
+    h2 { margin-top: 0; color: #111; border-bottom: 2px solid #eee; padding-bottom: 10px; font-size: 22px; }
+    .field { margin-bottom: 18px; }
+    label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 6px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+    input[type="text"], textarea, select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    textarea { height: 75px; resize: vertical; }
+    
+    /* Universal Paste Box Styling */
+    #universalPaste { width: 100%; box-sizing: border-box; padding: 16px; border: 2px dashed #007aff; background: #e6f2ff; color: #007aff; text-align: center; border-radius: 6px; font-weight: bold; font-size: 14px; transition: background 0.2s; }
+    #universalPaste:focus { background: #d0e7ff; outline: none; }
+    #universalPaste::placeholder { color: #007aff; opacity: 0.7; font-weight: bold; }
+    
+    /* Toggle Groups */
+    .toggle-group { display: flex; gap: 10px; background: #eee; padding: 4px; border-radius: 8px; }
+    .toggle-btn { flex: 1; padding: 8px; font-size: 13px; font-weight: bold; border: none; background: transparent; border-radius: 6px; cursor: pointer; color: #555; transition: all 0.2s; }
+    .toggle-btn.active { background: #fff; color: #007aff; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    
+    .counter-text { font-size: 12px; color: #666; margin-top: 5px; text-align: right; }
+    .counter-warn { color: #d9383a; font-weight: bold; }
+    
+    button.main-action { width: 100%; padding: 14px; background: #007aff; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+    button.main-action:hover { background: #0063cc; }
+    
+    /* Improved Status Bar */
+    #status { text-align: center; margin-top: 12px; font-size: 13px; color: #666; font-style: italic; padding: 8px; border-radius: 4px; }
+    .status-error { background: #ffe6e6; color: #d9383a !important; font-weight: bold; border: 1px solid #d9383a; }
+    
+    /* Right Side: Interactive Canvas Workspace */
+    .canvas-panel { flex: 1; display: flex; flex-direction: column; align-items: center; background: #f8f9fa; border-radius: 8px; padding: 15px; border: 1px solid #e1e4e8; }
+    .canvas-wrapper { position: relative; width: 100%; max-width: 400px; aspect-ratio: 1080/1350; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border-radius: 4px; overflow: hidden; }
+    #mainCanvas { width: 100%; height: 100%; display: block; cursor: move; background: #e1e4e8; }
+    .canvas-instruction { font-size: 12px; color: #888; margin-top: 10px; font-weight: 500; }
+  </style>
+</head>
+<body data-new-gr-c-s-check-loaded="14.1174.0" data-gr-ext-installed="">
+
+  <div class="container">
+    <div class="controls-panel">
+      <h2>Windows Central Social Generator</h2>
+
+      <div class="field" style="background: #e6f2ff; padding: 10px; border-radius: 8px; border: 1px solid #b3d7ff;">
+        <label style="color: #0056b3;">Select Template Layout</label>
+        <div class="toggle-group" id="templateToggle" style="background: #cce4ff;">
+          <button class="toggle-btn active" data-value="standard">Standard Template</button>
+          <button class="toggle-btn" data-value="wide">Wide Template</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>1. Add Background Image</label>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="universalPaste" placeholder="Paste Image URL here (Or Cmd+V an image anywhere!)" autocomplete="off" data-sharkid="__0">
+          <div style="text-align:center; font-size:11px; font-weight:bold; color:#aaa; margin:2px 0;">OR UPLOAD LOCAL FILE</div>
+          <input type="file" id="fileInput" accept="image/*">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Windows Central Logo Variant</label>
+        <div class="toggle-group" id="logoToggle">
+          <button class="toggle-btn active" data-value="pink">Color Logo</button>
+          <button class="toggle-btn" data-value="white">White Logo</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Background Style</label>
+        <div class="toggle-group" id="bgToggle">
+          <button class="toggle-btn active" data-value="pink">Magenta Background</button>
+          <button class="toggle-btn" data-value="dark">Green Background</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>2. Headline Text</label>
+        <textarea id="headlineText" placeholder="Paste article headline here..." data-sharkid="__1"></textarea>
+        <div id="charCounter" class="counter-text">Recommended Max Characters: 95 (Current: 0)</div>
+      </div>
+
+      <div class="field">
+        <label>3. Image Credit</label>
+        <input type="text" id="creditText" placeholder="e.g., Future / Getty Images" data-sharkid="__2">
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+          <label style="margin: 0; min-width: max-content;">Font Size</label>
+          <input type="range" id="creditSizeSlider" min="15" max="45" value="33" style="flex: 1;" data-sharkid="__3">
+        </div>
+      </div>
+
+      <button class="main-action" id="btnGenerate">Download Master JPEG</button>
+      <div id="status">All assets cached. Ready for input.</div>
+    </div>
+
+    <div class="canvas-panel">
+      <label style="margin-bottom: 10px; font-size: 12px;">Live Workspace Canvas</label>
+      <div class="canvas-wrapper">
+        <canvas id="mainCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="canvas-instruction" id="dragInstruction">↔️ Click and drag image horizontally to adjust framing</div>
+    </div>
+  </div>
+
+  <script>
+    const ASSETS = {
+      logoPink: "https://cdn.mos.cms.futurecdn.net/e5tunUWfBjUFSxgozGe7h6.png",
+      logoWhite: "https://cdn.mos.cms.futurecdn.net/fo4srBVx9dv6tPTgbjvYh6.png",
+      bgPinkStandard: "https://cdn.mos.cms.futurecdn.net/LnZbdtZceXyygUxJgyedfm.png",
+      bgDarkStandard: "https://cdn.mos.cms.futurecdn.net/goBZuyrsMPyrzuYjm5LWfm.png",
+      bgPinkWide: "https://cdn.mos.cms.futurecdn.net/eijzgPUCaGwviQceiA2YdE.png ",
+      bgDarkWide: "https://cdn.mos.cms.futurecdn.net/FyaWFMZjHZ9VtYx22AhVcE.png",
+      gradientMask: "https://cdn.mos.cms.futurecdn.net/4paWUbHLv5h6tvD6qGpbDS.png" 
+    };
+
+    const loadedAssets = {};
+    let articleImg = null;
+    
+    let currentTemplate = "standard"; 
+    let activeLogo = "pink";
+    let activeBg = "pink";
+
+    let imageOffsetX = 0;
+    let scaledWidth = 1080;
+    let scaledHeight = 1350; 
+    let isDragging = false;
+    let startX = 0;
+
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 1080;
+    canvas.height = 1350;
+
+    const statusEl = document.getElementById('status');
+    const headlineText = document.getElementById('headlineText');
+    const charCounter = document.getElementById('charCounter');
+    const universalPaste = document.getElementById('universalPaste');
+    const creditSizeSlider = document.getElementById('creditSizeSlider');
+    const dragInstruction = document.getElementById('dragInstruction');
+
+    function updateStatus(msg, isError = false) { 
+      statusEl.innerText = msg; 
+      if (isError) {
+        statusEl.classList.add('status-error');
+      } else {
+        statusEl.classList.remove('status-error');
+      }
+    }
+
+    async function initApp() {
+      updateStatus("Caching asset variations from CDN servers...");
+      try {
+        const promises = Object.keys(ASSETS).map(async (key) => {
+          loadedAssets[key] = await loadImage(ASSETS[key]);
+        });
+        await Promise.all(promises);
+        updateStatus("All assets cached. Ready for input.");
+        drawCanvas();
+      } catch (err) {
+        updateStatus("Warning: Your network blocked some CDN assets.", true);
+        console.error("Asset loading error: ", err);
+        drawCanvas();
+      }
+    }
+
+    function drawCanvas() {
+      ctx.clearRect(0, 0, 1080, 1350);
+      
+      if (currentTemplate === "standard") {
+        dragInstruction.innerText = "↔️ Click and drag image horizontally to adjust framing";
+        drawStandardCanvas();
+      } else {
+        dragInstruction.innerText = "↔️ Click and drag image horizontally to adjust framing";
+        drawWideCanvas();
+      }
+    }
+
+    function drawStandardCanvas() {
+      if (articleImg) {
+        ctx.drawImage(articleImg, imageOffsetX, 0, scaledWidth, 1350);
+      } else {
+        ctx.fillStyle = "#333333";
+        ctx.fillRect(0, 0, 1080, 1350);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "30px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Paste or Upload an Image to Start", 540, 675);
+        ctx.textAlign = "left";
+      }
+
+      const bgKey = activeBg === "pink" ? "bgPinkStandard" : "bgDarkStandard";
+      if (loadedAssets[bgKey]) {
+        ctx.save();
+        ctx.globalAlpha = 0.92; 
+        ctx.drawImage(loadedAssets[bgKey], 0, 0, 1080, 1350);
+        ctx.restore(); 
+      }
+
+      const logoKey = activeLogo === "pink" ? "logoPink" : "logoWhite";
+      if (loadedAssets[logoKey]) {
+        ctx.drawImage(loadedAssets[logoKey], 0, 0, 1080, 1350);
+      }
+
+      const headline = headlineText.value || "Type or paste your headline here...";
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 48px Arial';
+      ctx.textBaseline = 'top';
+      const textX = 87;
+      const textY = 1098;
+      const maxWidth = 806;
+      
+      const lines = wrapText(ctx, headline, maxWidth);
+      let currentY = textY;
+      lines.forEach(line => {
+        ctx.fillText(line, textX, currentY);
+        currentY += 62; 
+      });
+
+      const credit = document.getElementById('creditText').value;
+      const creditSize = creditSizeSlider.value;
+      if (credit) {
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF'; 
+        ctx.font = `500 ${creditSize}px Arial`; 
+        ctx.textAlign = 'left'; 
+        ctx.textBaseline = 'middle';
+        const creditX = 1036; 
+        const creditY = 1263; 
+
+        ctx.translate(creditX, creditY);
+        ctx.rotate(-Math.PI / 2); 
+        ctx.fillText(credit, 0, 0); 
+        ctx.restore();
+      }
+    }
+
+    function drawWideCanvas() {
+      if (articleImg) {
+        ctx.drawImage(articleImg, imageOffsetX, 0, scaledWidth, 880);
+      } else {
+        ctx.fillStyle = "#333333";
+        ctx.fillRect(0, 0, 1080, 880); 
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "30px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("Paste or Upload an Image to Start", 540, 440);
+        ctx.textAlign = "left";
+      }
+      
+      if (loadedAssets.gradientMask) {
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(loadedAssets.gradientMask, 0, 0, 1080, 1350);
+      }
+
+      ctx.globalCompositeOperation = 'destination-over';
+      const bgKey = activeBg === "pink" ? "bgPinkWide" : "bgDarkWide";
+      if (loadedAssets[bgKey]) {
+        ctx.drawImage(loadedAssets[bgKey], 0, 0, 1080, 1350);
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      const logoKey = activeLogo === "pink" ? "logoPink" : "logoWhite";
+      if (loadedAssets[logoKey]) {
+        ctx.drawImage(loadedAssets[logoKey], 0, 0, 1080, 1350);
+      }
+
+      const headline = headlineText.value || "Type or paste your headline here...";
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 73px Arial';
+      ctx.textBaseline = 'top';
+      const textX = 60;
+      const textY = 926;
+      const maxWidth = 908; 
+      
+      const lines = wrapText(ctx, headline, maxWidth);
+      let currentY = textY;
+      lines.forEach(line => {
+        ctx.fillText(line, textX, currentY);
+        currentY += 92; 
+      });
+
+      const credit = document.getElementById('creditText').value;
+      const creditSize = creditSizeSlider.value;
+      if (credit) {
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF'; 
+        ctx.font = `500 ${creditSize}px Arial`; 
+        ctx.textAlign = 'left'; 
+        ctx.textBaseline = 'middle';
+        const creditX = 1036; 
+        const creditY = 1265; 
+
+        ctx.translate(creditX, creditY);
+        ctx.rotate(-Math.PI / 2); 
+        ctx.fillText(credit, 0, 0); 
+        ctx.restore();
+      }
+    }
+
+    function recalculateImageDimensions() {
+      if (!articleImg) return;
+      
+      if (currentTemplate === "standard") {
+        scaledHeight = 1350;
+        scaledWidth = articleImg.width * (1350 / articleImg.height);
+        if (scaledWidth < 1080) {
+          scaledWidth = 1080;
+          scaledHeight = articleImg.height * (1080 / articleImg.width);
+        }
+      } else {
+        scaledHeight = 880;
+        scaledWidth = articleImg.width * (880 / articleImg.height);
+        if (scaledWidth < 1080) {
+          scaledWidth = 1080;
+          scaledHeight = articleImg.height * (1080 / articleImg.width);
+        }
+      }
+      imageOffsetX = (1080 - scaledWidth) / 2;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!articleImg) return;
+      isDragging = true;
+      startX = e.clientX;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging || !articleImg) return;
+      const deltaX = e.clientX - startX;
+      startX = e.clientX;
+
+      const rect = canvas.getBoundingClientRect();
+      const canvasDeltaX = deltaX * (canvas.width / rect.width);
+      imageOffsetX += canvasDeltaX;
+
+      const minX = Math.min(0, 1080 - scaledWidth);
+      if (imageOffsetX > 0) imageOffsetX = 0;
+      if (imageOffsetX < minX) imageOffsetX = minX;
+
+      drawCanvas();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mouseleave', () => { isDragging = false; });
+
+    setupToggle('templateToggle', (val) => { 
+      currentTemplate = val; 
+      recalculateImageDimensions();
+      drawCanvas(); 
+    });
+    setupToggle('logoToggle', (val) => { activeLogo = val; drawCanvas(); });
+    setupToggle('bgToggle', (val) => { activeBg = val; drawCanvas(); });
+
+    function setupToggle(elementId, callback) {
+      const container = document.getElementById(elementId);
+      const buttons = container.querySelectorAll('.toggle-btn');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          callback(btn.getAttribute('data-value'));
+        });
+      });
+    }
+
+    function processIncomingImage(src) {
+      updateStatus("Processing canvas layout metrics...");
+      const img = new Image();
+      
+      // CRITICAL FIX: Only apply crossOrigin to actual external URLs.
+      // Applying it to local Blob/Data URLs causes Chrome to throw a silent security crash.
+      if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+        img.crossOrigin = "anonymous"; 
+      }
+      
+      img.onload = () => {
+        articleImg = img;
+        recalculateImageDimensions();
+        drawCanvas();
+        updateStatus("Image loaded! Click and drag horizontally to pan framing.");
+      };
+      
+      // CRITICAL FIX: Explicit error reporting instead of a silent crash.
+      img.onerror = (e) => {
+        console.error("Image Processing Error:", e);
+        updateStatus("Security Error: Chrome blocked the image. Try using the 'Upload Local File' button instead.", true);
+      };
+      
+      img.src = src;
+    }
+
+    document.addEventListener('paste', (e) => {
+      if (!e.clipboardData) return;
+      const items = e.clipboardData.items;
+      if (!items) return;
+      
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          e.preventDefault(); 
+          updateStatus("Loading pasted image file...");
+          
+          const blob = item.getAsFile();
+          if (!blob) {
+            updateStatus("Error: Browser prevented clipboard access.", true);
+            return;
+          }
+          
+          // CRITICAL FIX: Bypasses base64 data limitations used by strict corporate CSPs
+          const objectUrl = URL.createObjectURL(blob);
+          processIncomingImage(objectUrl);
+          return; 
+        }
+      }
+    });
+
+    universalPaste.addEventListener('input', (e) => {
+      const pastedText = e.target.value.trim();
+      if (pastedText.startsWith('http://') || pastedText.startsWith('https://')) {
+        updateStatus("Analyzing image URL...");
+        let cleanUrl = pastedText;
+        if (cleanUrl.includes('futurecdn.net')) {
+          cleanUrl = cleanUrl.replace(/\.webp$/, '');
+          cleanUrl = cleanUrl.replace(/-\d+-\d+(\.[a-zA-Z]+)$/, '$1');
+        }
+        processIncomingImage(cleanUrl);
+        setTimeout(() => { e.target.value = ''; }, 1000);
+      }
+    });
+
+    headlineText.addEventListener('input', () => {
+      const currentLength = headlineText.value.length;
+      charCounter.innerText = `Recommended Max Characters: 95 (Current: ${currentLength})`;
+      if (currentLength > 95) charCounter.classList.add('counter-warn');
+      else charCounter.classList.remove('counter-warn');
+      drawCanvas();
+    });
+
+    document.getElementById('creditText').addEventListener('input', drawCanvas);
+    creditSizeSlider.addEventListener('input', drawCanvas);
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        // Use ObjectURL here too for consistency and safety
+        const objectUrl = URL.createObjectURL(file);
+        processIncomingImage(objectUrl);
+      }
+    });
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      if (!articleImg) {
+        updateStatus("Error: Can't generate without a background image.", true);
+        return;
+      }
+      updateStatus("Flattening high-fidelity image components...");
+      const headline = headlineText.value || "Social Graphic";
+      
+      try {
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.98);
+        const link = document.createElement('a');
+        
+        let safeName = headline.replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').substring(0, 40);
+        const now = new Date();
+        const timestamp = now.getFullYear().toString() + (now.getMonth() + 1).toString().padStart(2, '0') + now.getDate().toString().padStart(2, '0') + "_" + now.getHours().toString().padStart(2, '0') + now.getMinutes().toString().padStart(2, '0');
+        
+        link.download = `${safeName}_tr_${currentTemplate}_${timestamp}.jpg`;
+        link.href = dataUrl;
+        link.click();
+        updateStatus("Success! Exported graphic delivered to downloads.");
+      } catch (err) {
+        console.error(err);
+        updateStatus("Export Error: Chrome prevented the image download. (Canvas Tainted)", true);
+      }
+    });
+
+    function loadImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous"; 
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Asset fetch failed for: " + url));
+        img.src = url;
+      });
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = words[0] || "";
+      for (let i = 1; i < words.length; i++) {
+        let word = words[i];
+        let testLine = currentLine + " " + word;
+        let metrics = ctx.measureText(testLine);
+        if (metrics.width < maxWidth) {
+          currentLine = testLine;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    initApp();
+  </script>
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"><template shadowrootmode="open"><style>
+      div.grammarly-desktop-integration {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+        -moz-user-select: none;
+        -webkit-user-select: none;
+        -ms-user-select:none;
+        user-select:none;
+      }
+
+      div.grammarly-desktop-integration:before {
+        content: attr(data-content);
+      }
+    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>

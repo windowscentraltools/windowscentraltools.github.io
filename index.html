@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Windows Central Tools</title>
+	<style>
+		:root {
+			--pink-bright: #CE0E5F;
+			--yellow: #F7B90D;
+			--coral: #ED4250;
+			--pink: #D1155F;
+			--purple: #830F5F;
+		}
+		* { box-sizing: border-box; }
+		body {
+			min-height: 100vh;
+			margin: 0;
+			display: grid;
+			place-items: center;
+			padding: 24px;
+			background: linear-gradient(135deg, var(--yellow) 0 38%, var(--coral) 38% 68%, var(--pink-bright) 68%);
+			color: var(--purple);
+			font-family: "Segoe UI", Arial, sans-serif;
+		}
+		body {
+			min-height: 100vh;
+			margin: 0;
+			display: grid;
+			place-content: center;
+			gap: 16px;
+			padding: 24px;
+			background: linear-gradient(135deg, var(--yellow) 0 38%, var(--coral) 38% 68%, var(--pink-bright) 68%);
+			color: var(--purple);
+			font-family: "Segoe UI", Arial, sans-serif;
+		}
+		main {
+			width: min(100%, 420px);
+			padding: 32px;
+			border: 3px solid var(--yellow);
+			border-radius: 16px;
+			background: #fff9e8;
+			box-shadow: 0 12px 32px rgb(131 15 95 / 22%);
+			text-align: center;
+		}
+		h1 { margin: 0; color: var(--purple); font-size: 1.8rem; text-align: center; }
+		p { margin: 0 0 24px; color: var(--pink-bright); }
+		img { display: block; margin: 16px auto 24px; }
+		nav { display: grid; gap: 12px; }
+		.tool-button {
+			display: block;
+			padding: 14px 18px;
+			border: 2px solid transparent;
+			border-radius: 9px;
+			background: var(--purple);
+			color: #fff;
+			font-weight: 600;
+			text-decoration: none;
+		}
+		.tool-button:nth-child(2) {
+			background: var(--coral);
+			border-color: var(--pink-bright);
+		}
+		.tool-button:hover { background: var(--pink); border-color: var(--yellow); transform: translateY(-1px); }
+		.tool-button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Windows Central Tools</h1>
+		<img src="images/winc-logo-white-circle.png" alt="Windows Central" width="120" height="120">
+		<p>Choose a tool to get started.</p>
+		<nav aria-label="Tools">
+			<a class="tool-button" href="social-card-generator.html">Social Card Generator</a>
+			<a class="tool-button" href="tool-2.html">More Coming Soon</a>
+		</nav>
+	</main>
+</body>
+</html>
