@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows Central Badge Embed</title>
+  <!-- Load Tailwind CSS for clean Fluent-inspired editorial utility layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Open Sans as a fallback for Segoe UI on non-Windows systems -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base Fluent & Segoe UI System Typography */
+    :root {
+      --wc-blue: #0078D4;
+      --wc-blue-hover: #0067B8;
+      --wc-blue-light: #EFF6FC;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Open Sans', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: #f3f4f6;
+      color: #1f2937;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom clean range sliders styled with Windows Central Blue */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #0078D4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #0067B8;
+      transform: scale(1.08);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #0078D4;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    /* Live 16:9 Preview Canvas Stage */
+    .canvas-stage {
+      background-color: #111827;
+      background-image:
+        linear-gradient(45deg, #18212f 25%, transparent 25%),
+        linear-gradient(-45deg, #18212f 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #18212f 75%),
+        linear-gradient(-45deg, transparent 75%, #18212f 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    /* Checkerboard background for badge thumbnail swatches so white & dark badges both pop */
+    .badge-thumb-checker {
+      background-color: #374151;
+      background-image:
+        linear-gradient(45deg, #4b5563 25%, transparent 25%),
+        linear-gradient(-45deg, #4b5563 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #4b5563 75%),
+        linear-gradient(-45deg, transparent 75%, #4b5563 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+    }
+
+    #embedCanvas {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      height: auto;
+      display: block;
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* Active Dropzone Styling */
+    .dropzone-active {
+      border-color: #0078D4 !important;
+      background-color: #EFF6FC !important;
+    }
+
+    /* Selected Badge Card State */
+    .badge-card-selected {
+      border-color: #0078D4 !important;
+      background-color: #EFF6FC !important;
+      box-shadow: 0 0 0 1px #0078D4;
+    }
+
+    /* Custom thin scrollbar for badge gallery if needed */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f3f4f6;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Branding Header -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Windows Central Inspired Geometric 4-Pane Mark -->
+        <div class="w-9 h-9 rounded-lg bg-[#0078D4] flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="3" width="8.2" height="8.2" rx="1.2" />
+            <rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2" />
+            <rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2" />
+            <rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight leading-tight">
+            Windows Central Badge Embed
+          </h1>
+          <p class="text-xs text-gray-500 font-medium">
+            16:9 (1920 &times; 1080) Endorsement &amp; Editorial Badge Overlay Tool
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#EFF6FC] text-[#0078D4] border border-[#cde4f7]">
+          1920 &times; 1080 JPG Export
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Controls Panel -->
+      <section class="lg:col-span-5 space-y-4">
+
+        <!-- CARD 1: Background Image Input & Framing -->
+        <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#0078D4]"></span>
+              1. Background Image
+            </h2>
+            <span id="imageStatusBadge" class="text-xs text-gray-400 font-medium">Placeholder Backdrop</span>
+          </div>
+
+          <!-- File Upload / Drag & Drop Zone -->
+          <div
+            id="dropZone"
+            class="border-2 border-dashed border-gray-300 hover:border-[#0078D4] rounded-lg p-4 text-center transition-colors cursor-pointer bg-gray-50/70"
+          >
+            <input
+              type="file"
+              id="fileInput"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              class="hidden"
+            />
+            <div class="flex flex-col items-center justify-center gap-1.5">
+              <svg class="w-6 h-6 text-[#0078D4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 0L8 8m4-4l4 4" />
+              </svg>
+              <p class="text-sm font-semibold text-gray-700">
+                Click to upload JPG / PNG <span class="font-normal text-gray-500">or drag &amp; drop</span>
+              </p>
+              <p class="text-xs text-gray-400">
+                Tip: Paste an image anywhere (<kbd class="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[11px]">Ctrl/Cmd + V</kbd>) or drop onto preview
+              </p>
+            </div>
+          </div>
+
+          <!-- Hosted Image URL Loader -->
+          <div class="mt-3">
+            <label for="imageUrlInput" class="block text-xs font-semibold text-gray-600 mb-1">
+              Or load from hosted image URL
+            </label>
+            <div class="flex gap-2">
+              <input
+                type="url"
+                id="imageUrlInput"
+                placeholder="https://cdn.mos.cms.futurecdn.net/..."
+                class="flex-1 min-w-0 px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0078D4]/30 focus:border-[#0078D4] transition"
+              />
+              <button
+                type="button"
+                id="loadUrlBtn"
+                class="px-3.5 py-2 text-sm font-semibold text-white bg-[#0078D4] hover:bg-[#0067B8] active:bg-[#005a9e] rounded-lg transition shrink-0 flex items-center gap-1.5 shadow-sm"
+              >
+                <span id="loadUrlBtnText">Load URL</span>
+              </button>
+            </div>
+            <!-- Status / Error Message Box -->
+            <p id="urlFeedback" class="hidden mt-1.5 text-xs font-medium rounded px-2.5 py-1.5"></p>
+          </div>
+
+          <!-- Background Scale & Framing Controls -->
+          <div class="mt-4 pt-3.5 border-t border-gray-100">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="bgScaleSlider" class="text-xs font-semibold text-gray-700">
+                Background Zoom
+              </label>
+              <span id="bgScaleValue" class="text-xs font-mono font-semibold text-gray-600">100%</span>
+            </div>
+            <input
+              type="range"
+              id="bgScaleSlider"
+              min="10"
+              max="400"
+              step="1"
+              value="100"
+              disabled
+              class="disabled:opacity-40"
+            />
+
+            <div class="flex flex-wrap items-center gap-2 mt-3">
+              <button
+                type="button"
+                id="fillFrameBtn"
+                disabled
+                class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:pointer-events-none rounded-md transition"
+              >
+                Fill 16:9 (Reset Framing)
+              </button>
+              <button
+                type="button"
+                id="fitFrameBtn"
+                disabled
+                class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:pointer-events-none rounded-md transition"
+              >
+                Fit Inside
+              </button>
+              <button
+                type="button"
+                id="clearImageBtn"
+                disabled
+                class="ml-auto px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 disabled:opacity-40 disabled:pointer-events-none rounded-md transition"
+              >
+                Clear Image
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: Endorsement Badge Selector (Awards / Discuss / Miscellaneous) -->
+        <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#0078D4]"></span>
+              2. Select Endorsement Badge
+            </h2>
+            <div class="flex items-center gap-2">
+              <span id="badgePreloadStatus" class="text-xs text-gray-400 font-medium">Loading badges...</span>
+              <button
+                type="button"
+                id="selectNoneBadgeBtn"
+                class="px-2.5 py-1 text-xs font-semibold rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition"
+              >
+                None
+              </button>
+            </div>
+          </div>
+
+          <!-- Grouped Badge Gallery -->
+          <div id="badgeGalleryContainer" class="space-y-4 max-h-[430px] overflow-y-auto pr-1 custom-scrollbar">
+            <!-- Dynamically populated subsections: Awards, Discuss, Miscellaneous -->
+          </div>
+        </div>
+
+        <!-- CARD 3: Badge Position, Padding & Size -->
+        <div id="badgeControlsCard" class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm transition-opacity">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#0078D4]"></span>
+              3. Badge Placement &amp; Scale
+            </h2>
+            <button
+              type="button"
+              id="resetBadgeTransformBtn"
+              class="text-xs font-semibold text-[#0078D4] hover:text-[#0067B8] hover:underline"
+            >
+              Reset Badge
+            </button>
+          </div>
+
+          <!-- Suggested Quick-Snap Positions -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-semibold text-gray-600">Suggested Positions (with Edge Padding)</span>
+              <span id="activeSnapLabel" class="text-[11px] font-semibold text-[#0078D4]">Top Right</span>
+            </div>
+
+            <!-- Primary 4 Corner Presets -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-1.5">
+              <button
+                type="button"
+                data-snap="top-left"
+                class="snap-pos-btn px-2.5 py-2 text-xs font-semibold rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 transition flex items-center justify-center gap-1.5"
+              >
+                <span class="text-[10px] leading-none">&#8598;</span> Top Left
+              </button>
+              <button
+                type="button"
+                data-snap="top-right"
+                class="snap-pos-btn px-2.5 py-2 text-xs font-semibold rounded-md border border-[#cde4f7] bg-[#EFF6FC] text-[#0078D4] transition flex items-center justify-center gap-1.5"
+              >
+                Top Right <span class="text-[10px] leading-none">&#8599;</span>
+              </button>
+              <button
+                type="button"
+                data-snap="bottom-left"
+                class="snap-pos-btn px-2.5 py-2 text-xs font-semibold rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 transition flex items-center justify-center gap-1.5"
+              >
+                <span class="text-[10px] leading-none">&#8601;</span> Bottom Left
+              </button>
+              <button
+                type="button"
+                data-snap="bottom-right"
+                class="snap-pos-btn px-2.5 py-2 text-xs font-semibold rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 transition flex items-center justify-center gap-1.5"
+              >
+                Bottom Right <span class="text-[10px] leading-none">&#8600;</span>
+              </button>
+            </div>
+
+            <!-- Secondary Center Presets -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                data-snap="top-center"
+                class="snap-pos-btn px-2 py-1.5 text-xs font-semibold rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 transition"
+              >
+                Top Center
+              </button>
+              <button
+                type="button"
+                data-snap="center"
+                class="snap-pos-btn px-2 py-1.5 text-xs font-semibold rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 transition"
+              >
+                Center
+              </button>
+              <button
+                type="button"
+                data-snap="bottom-center"
+                class="snap-pos-btn px-2 py-1.5 text-xs font-semibold rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 transition"
+              >
+                Bottom Center
+              </button>
+            </div>
+          </div>
+
+          <!-- Sliders: Size, Edge Padding, Fine X/Y & Drop Shadow -->
+          <div class="mt-4 space-y-3.5 pt-3.5 border-t border-gray-100">
+            <!-- Badge Size Slider -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <label for="badgeSizeSlider" class="font-semibold text-gray-700">Badge Size (% of Frame Height)</label>
+                <div class="flex items-center gap-2">
+                  <span id="badgeSizeValue" class="font-mono font-semibold text-gray-600">28%</span>
+                  <button
+                    type="button"
+                    id="resetBadgeSizeBtn"
+                    class="text-[11px] font-semibold text-[#0078D4] hover:underline"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+              <input type="range" id="badgeSizeSlider" min="8" max="75" step="0.5" value="28" />
+            </div>
+
+            <!-- Edge Padding Slider -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="edgePaddingSlider" class="font-semibold text-gray-700">Edge Padding (for Quick Positions)</label>
+                <span id="edgePaddingValue" class="font-mono font-semibold text-gray-600">64px</span>
+              </div>
+              <input type="range" id="edgePaddingSlider" min="0" max="220" step="2" value="64" />
+            </div>
+
+            <!-- Fine X / Y Position Sliders -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <label for="badgePosXSlider" class="font-semibold text-gray-700">Fine X Position</label>
+                  <span id="badgePosXValue" class="font-mono font-semibold text-gray-600">1700px</span>
+                </div>
+                <input type="range" id="badgePosXSlider" min="0" max="1920" step="1" value="1700" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <label for="badgePosYSlider" class="font-semibold text-gray-700">Fine Y Position</label>
+                  <span id="badgePosYValue" class="font-mono font-semibold text-gray-600">215px</span>
+                </div>
+                <input type="range" id="badgePosYSlider" min="0" max="1080" step="1" value="215" />
+              </div>
+            </div>
+
+            <!-- Subtle Badge Drop Shadow Toggle + Intensity -->
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    id="badgeShadowToggle"
+                    checked
+                    class="w-3.5 h-3.5 rounded text-[#0078D4] border-gray-300 focus:ring-[#0078D4]"
+                  />
+                  <span class="text-xs font-semibold text-gray-700">Subtle Badge Drop Shadow</span>
+                </label>
+                <span id="badgeShadowValue" class="text-xs font-mono font-semibold text-gray-600">35%</span>
+              </div>
+              <input type="range" id="badgeShadowSlider" min="0" max="100" step="1" value="35" />
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Live 1920x1080 Interactive Canvas Preview & Export -->
+      <section class="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Live 16:9 Preview</span>
+              <span id="activeBadgePill" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#EFF6FC] text-[#0078D4]">
+                Editor's Choice
+              </span>
+            </div>
+            <span class="text-xs text-gray-400">
+              Drag badge to move &bull; Drag corners to scale &bull; Drag backdrop to pan
+            </span>
+          </div>
+
+          <!-- Dark Framed Stage Containing Scaled 1920x1080 Canvas -->
+          <div id="canvasStageDrop" class="w-full canvas-stage rounded-lg p-3 sm:p-4 flex items-center justify-center overflow-hidden">
+            <canvas
+              id="embedCanvas"
+              width="1920"
+              height="1080"
+              class="rounded-sm"
+            ></canvas>
+          </div>
+
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mt-2.5 px-1 text-[11px] text-gray-400">
+            <span>Tip: Scroll wheel over badge scales the badge; scroll wheel over image zooms background.</span>
+            <span id="badgeDimensionsReadout" class="font-mono text-gray-500">1920 &times; 1080</span>
+          </div>
+        </div>
+
+        <!-- CARD 4: Export Actions (1920x1080 JPG) -->
+        <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-700 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#0078D4]"></span>
+              4. Export Image (1920 &times; 1080 JPG)
+            </h2>
+            <div class="flex items-center gap-2.5">
+              <label for="jpgQualitySlider" class="text-xs font-semibold text-gray-600">JPG Quality:</label>
+              <input
+                type="range"
+                id="jpgQualitySlider"
+                min="60"
+                max="100"
+                step="1"
+                value="92"
+                class="w-24"
+              />
+              <span id="jpgQualityValue" class="text-xs font-mono font-semibold text-gray-700 w-9 text-right">92%</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <!-- Primary 1920x1080 JPG Download -->
+            <button
+              type="button"
+              id="downloadJpgBtn"
+              class="flex-1 py-2.5 px-4 text-sm font-bold text-white bg-[#0078D4] hover:bg-[#0067B8] active:bg-[#005a9e] rounded-lg shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 4v12m0 0l-4-4m4 4l4-4" />
+              </svg>
+              Download JPG (1920 &times; 1080)
+            </button>
+
+            <!-- Secondary Copy Image to Clipboard -->
+            <button
+              type="button"
+              id="copyImageBtn"
+              class="py-2.5 px-4 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition flex items-center justify-center gap-1.5"
+            >
+              <span id="copyImageBtnText">Copy Image</span>
+            </button>
+          </div>
+          <p id="exportFeedback" class="hidden mt-2.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2.5 py-1.5"></p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Minimal Editorial Footer with Standalone GitHub Pages HTML Exporter -->
+  <footer class="mt-auto border-t border-gray-200 bg-white py-3.5 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+      <span>Windows Central Editorial Utility &bull; Client-side HTML5 Canvas (No server uploads)</span>
+      <button
+        type="button"
+        id="downloadHtmlToolBtn"
+        class="text-[#0078D4] hover:text-[#0067B8] font-semibold hover:underline flex items-center gap-1"
+        title="Download this self-contained HTML file to commit directly to GitHub Pages"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+        Download Standalone HTML for GitHub Pages
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // CONSTANTS & BADGE CATALOG (ORGANIZED BY EXACT SUBSECTIONS)
+      // =========================================================================
+      const CANVAS_WIDTH = 1920;
+      const CANVAS_HEIGHT = 1080;
+      const DEFAULT_BADGE_HEIGHT_PCT = 28; // % of 1080px height (~302px tall)
+      const DEFAULT_EDGE_PADDING = 64;     // px padding from 1920x1080 edges
+
+      const BADGE_GROUPS = [
+        {
+          section: 'Awards',
+          items: [
+            { id: 'best-value', name: 'Best Value', url: 'https://cdn.mos.cms.futurecdn.net/U97LsKzhKEzTd7iW52rzqg.png' },
+            { id: 'best-in-class', name: 'Best in Class', url: 'https://cdn.mos.cms.futurecdn.net/4q6mRVRBLoThcudNFHb5rg.png' },
+            { id: 'editors-choice', name: "Editor's Choice", url: 'https://cdn.mos.cms.futurecdn.net/SuW2MWRM2BsKabJhjGTzqg.png' },
+            { id: 'design-award', name: 'Design Award', url: 'https://cdn.mos.cms.futurecdn.net/XRNiHH3pZV7FpCVagMyLjg.png' },
+            { id: 'highly-recommended', name: 'Highly Recommended', url: 'https://cdn.mos.cms.futurecdn.net/cA7Kr8F8w6poCLEgji72hg.png' },
+            { id: 'innovation-award', name: 'Innovation Award', url: 'https://cdn.mos.cms.futurecdn.net/bifnU3KVsscVuU2wLbeeeg.png' },
+            { id: 'must-play', name: 'Must Play', url: 'https://cdn.mos.cms.futurecdn.net/5sVGtZXNmbgdXKL7Xvzecg.png' }
+          ]
+        },
+        {
+          section: 'Discuss',
+          items: [
+            { id: 'discuss-magenta', name: 'Discuss (Magenta)', url: 'https://cdn.mos.cms.futurecdn.net/JXiu2ygxVR5QKj3weV5Go6.png' },
+            { id: 'discuss-black', name: 'Discuss (Black)', url: 'https://cdn.mos.cms.futurecdn.net/pYjspVuenHmun2CHpXgAxU.png' }
+          ]
+        },
+        {
+          section: 'Miscellaneous',
+          items: [
+            { id: 'daily-deal', name: 'Daily Deal', url: 'https://cdn.mos.cms.futurecdn.net/dbodx4jKxnyU2FGMuv3BpN.png' },
+            { id: 'editors-desk', name: "From The Editor's Desk", url: 'https://cdn.mos.cms.futurecdn.net/RVdXZJPcJ2MHbMZpYTpTP3.png' },
+            { id: 'exclusive-report', name: 'Exclusive Report', url: 'https://cdn.mos.cms.futurecdn.net/BzNKzTPJ9KkgTNtfGLJ9ST.png' },
+            { id: 'windows-wrap', name: 'Windows Wrap', url: 'https://cdn.mos.cms.futurecdn.net/x54XmnMtsZjh7NQwTHHvVk.png' }
+          ]
+        }
+      ];
+
+      // Flatten catalog map for instant lookup
+      const BADGE_MAP = {};
+      let TOTAL_BADGES_COUNT = 0;
+      BADGE_GROUPS.forEach((group) => {
+        group.items.forEach((item) => {
+          BADGE_MAP[item.id] = { ...item, section: group.section };
+          TOTAL_BADGES_COUNT++;
+        });
+      });
+
+      const SNAP_LABELS = {
+        'top-left': 'Top Left',
+        'top-center': 'Top Center',
+        'top-right': 'Top Right',
+        'center': 'Center',
+        'bottom-left': 'Bottom Left',
+        'bottom-center': 'Bottom Center',
+        'bottom-right': 'Bottom Right',
+        'custom': 'Custom Dragged'
+      };
+
+      // =========================================================================
+      // APPLICATION STATE
+      // =========================================================================
+      const state = {
+        // Background image & framing
+        bgImage: null,
+        bgX: CANVAS_WIDTH / 2,
+        bgY: CANVAS_HEIGHT / 2,
+        bgScale: 1,
+        bgCoverScale: 1,
+
+        // Selected badge & trimmed asset cache
+        selectedBadgeId: 'editors-choice', // Default selected badge on load
+        badgeCache: {},                    // id -> { canvas, width, height, dataUrl, error }
+        loadedBadgeCount: 0,
+
+        // Badge transform & placement (center coordinates in 1920x1080 space)
+        badgeHeightPct: DEFAULT_BADGE_HEIGHT_PCT,
+        edgePaddingPx: DEFAULT_EDGE_PADDING,
+        activeSnap: 'top-right',
+        badgeX: CANVAS_WIDTH - DEFAULT_EDGE_PADDING - 150,
+        badgeY: DEFAULT_EDGE_PADDING + 150,
+
+        // Badge shadow
+        badgeShadowEnabled: true,
+        badgeShadowIntensity: 35,
+
+        // Export JPG quality
+        jpgQualityPct: 92,
+
+        // Interactive canvas pointer & hover state (never rendered on JPG export)
+        hoverTarget: null,   // 'badge' | 'handle-nw' | 'handle-ne' | 'handle-sw' | 'handle-se' | 'bg' | null
+        dragMode: null,      // 'move-badge' | 'scale-badge' | 'pan-bg' | null
+        activeHandle: null,
+        pointerStartX: 0,
+        pointerStartY: 0,
+        startBgX: 0,
+        startBgY: 0,
+        startBadgeX: 0,
+        startBadgeY: 0,
+        anchorCornerX: 0,
+        anchorCornerY: 0,
+        startCornerDist: 1,
+        startBadgeHeightPct: DEFAULT_BADGE_HEIGHT_PCT
+      };
+
+      // =========================================================================
+      // DOM ELEMENTS
+      // =========================================================================
+      const canvas = document.getElementById('embedCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasStageDrop = document.getElementById('canvasStageDrop');
+
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const imageUrlInput = document.getElementById('imageUrlInput');
+      const loadUrlBtn = document.getElementById('loadUrlBtn');
+      const loadUrlBtnText = document.getElementById('loadUrlBtnText');
+      const urlFeedback = document.getElementById('urlFeedback');
+      const imageStatusBadge = document.getElementById('imageStatusBadge');
+
+      const bgScaleSlider = document.getElementById('bgScaleSlider');
+      const bgScaleValue = document.getElementById('bgScaleValue');
+      const fillFrameBtn = document.getElementById('fillFrameBtn');
+      const fitFrameBtn = document.getElementById('fitFrameBtn');
+      const clearImageBtn = document.getElementById('clearImageBtn');
+
+      const badgeGalleryContainer = document.getElementById('badgeGalleryContainer');
+      const badgePreloadStatus = document.getElementById('badgePreloadStatus');
+      const selectNoneBadgeBtn = document.getElementById('selectNoneBadgeBtn');
+
+      const badgeControlsCard = document.getElementById('badgeControlsCard');
+      const resetBadgeTransformBtn = document.getElementById('resetBadgeTransformBtn');
+      const activeSnapLabel = document.getElementById('activeSnapLabel');
+      const snapPosBtns = document.querySelectorAll('.snap-pos-btn');
+
+      const badgeSizeSlider = document.getElementById('badgeSizeSlider');
+      const badgeSizeValue = document.getElementById('badgeSizeValue');
+      const resetBadgeSizeBtn = document.getElementById('resetBadgeSizeBtn');
+
+      const edgePaddingSlider = document.getElementById('edgePaddingSlider');
+      const edgePaddingValue = document.getElementById('edgePaddingValue');
+
+      const badgePosXSlider = document.getElementById('badgePosXSlider');
+      const badgePosXValue = document.getElementById('badgePosXValue');
+      const badgePosYSlider = document.getElementById('badgePosYSlider');
+      const badgePosYValue = document.getElementById('badgePosYValue');
+
+      const badgeShadowToggle = document.getElementById('badgeShadowToggle');
+      const badgeShadowSlider = document.getElementById('badgeShadowSlider');
+      const badgeShadowValue = document.getElementById('badgeShadowValue');
+
+      const activeBadgePill = document.getElementById('activeBadgePill');
+      const badgeDimensionsReadout = document.getElementById('badgeDimensionsReadout');
+
+      const jpgQualitySlider = document.getElementById('jpgQualitySlider');
+      const jpgQualityValue = document.getElementById('jpgQualityValue');
+      const downloadJpgBtn = document.getElementById('downloadJpgBtn');
+      const copyImageBtn = document.getElementById('copyImageBtn');
+      const copyImageBtnText = document.getElementById('copyImageBtnText');
+      const exportFeedback = document.getElementById('exportFeedback');
+      const downloadHtmlToolBtn = document.getElementById('downloadHtmlToolBtn');
+
+      // =========================================================================
+      // FEEDBACK HELPERS (NO ALERT / CONFIRM)
+      // =========================================================================
+      function showUrlFeedback(message, type) {
+        urlFeedback.textContent = message;
+        urlFeedback.classList.remove(
+          'hidden',
+          'text-red-700', 'bg-red-50', 'border', 'border-red-200',
+          'text-emerald-700', 'bg-emerald-50', 'border-emerald-200',
+          'text-blue-700', 'bg-blue-50', 'border-blue-200'
+        );
+        urlFeedback.classList.add('border');
+        if (type === 'error') {
+          urlFeedback.classList.add('text-red-700', 'bg-red-50', 'border-red-200');
+        } else if (type === 'success') {
+          urlFeedback.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+        } else {
+          urlFeedback.classList.add('text-blue-700', 'bg-blue-50', 'border-blue-200');
+        }
+      }
+
+      function hideUrlFeedback() {
+        urlFeedback.classList.add('hidden');
+      }
+
+      function showExportFeedback(message, isError = false) {
+        exportFeedback.textContent = message;
+        exportFeedback.classList.remove(
+          'hidden',
+          'text-emerald-700', 'bg-emerald-50', 'border-emerald-200',
+          'text-red-700', 'bg-red-50', 'border-red-200'
+        );
+        if (isError) {
+          exportFeedback.classList.add('text-red-700', 'bg-red-50', 'border-red-200');
+        } else {
+          exportFeedback.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+        }
+        clearTimeout(showExportFeedback._timer);
+        showExportFeedback._timer = setTimeout(() => {
+          exportFeedback.classList.add('hidden');
+        }, 4200);
+      }
+
+      // =========================================================================
+      // CORS-SAFE IMAGE LOADER & ALPHA BOUNDING-BOX BADGE TRIMMER
+      // =========================================================================
+      function verifyUntaintedImage(img) {
+        try {
+          const testCanvas = document.createElement('canvas');
+          testCanvas.width = 2;
+          testCanvas.height = 2;
+          const tCtx = testCanvas.getContext('2d');
+          tCtx.drawImage(img, 0, 0, 2, 2);
+          testCanvas.toDataURL('image/png');
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /**
+       * Loads a remote image URL with crossOrigin="anonymous" and falls back
+       * through CORS-friendly proxies (wsrv.nl -> allorigins blob) so canvas
+       * alpha scanning and JPEG export never encounter tainted-canvas errors.
+       */
+      function fetchCorsSafeImage(targetUrl, onSuccess, onError) {
+        const directImg = new Image();
+        directImg.crossOrigin = 'anonymous';
+
+        directImg.onload = function () {
+          if (verifyUntaintedImage(directImg)) {
+            onSuccess(directImg, false);
+          } else {
+            tryWsrvProxy();
+          }
+        };
+
+        directImg.onerror = function () {
+          tryWsrvProxy();
+        };
+
+        function tryWsrvProxy() {
+          const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}`;
+          const proxyImg = new Image();
+          proxyImg.crossOrigin = 'anonymous';
+          proxyImg.onload = function () {
+            if (verifyUntaintedImage(proxyImg)) {
+              onSuccess(proxyImg, true);
+            } else {
+              tryAllOriginsBlob();
+            }
+          };
+          proxyImg.onerror = function () {
+            tryAllOriginsBlob();
+          };
+          proxyImg.src = proxyUrl;
+        }
+
+        function tryAllOriginsBlob() {
+          const aoUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+          fetch(aoUrl)
+            .then((res) => {
+              if (!res.ok) throw new Error('Proxy response not ok');
+              return res.blob();
+            })
+            .then((blob) => {
+              const objUrl = URL.createObjectURL(blob);
+              const blobImg = new Image();
+              blobImg.onload = function () {
+                URL.revokeObjectURL(objUrl);
+                onSuccess(blobImg, true);
+              };
+              blobImg.onerror = function (err) {
+                URL.revokeObjectURL(objUrl);
+                if (onError) onError(err);
+              };
+              blobImg.src = objUrl;
+            })
+            .catch((err) => {
+              if (onError) onError(err);
+            });
+        }
+
+        directImg.src = targetUrl;
+      }
+
+      /**
+       * Trims transparent alpha padding around any badge PNG on an offscreen canvas
+       * so every badge hugs its true visible artwork tightly for consistent sizing & edge padding.
+       */
+      function trimTransparentBounds(img) {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+
+        const workCanvas = document.createElement('canvas');
+        workCanvas.width = w;
+        workCanvas.height = h;
+        const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+        workCtx.drawImage(img, 0, 0, w, h);
+
+        const imgData = workCtx.getImageData(0, 0, w, h).data;
+        let minX = w;
+        let minY = h;
+        let maxX = -1;
+        let maxY = -1;
+        const ALPHA_THRESHOLD = 8;
+
+        for (let y = 0; y < h; y++) {
+          const rowOffset = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            if (imgData[rowOffset + x * 4 + 3] > ALPHA_THRESHOLD) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX < minX || maxY < minY) {
+          return workCanvas;
+        }
+
+        const cropW = maxX - minX + 1;
+        const cropH = maxY - minY + 1;
+
+        const trimmedCanvas = document.createElement('canvas');
+        trimmedCanvas.width = cropW;
+        trimmedCanvas.height = cropH;
+        const trimmedCtx = trimmedCanvas.getContext('2d');
+        trimmedCtx.drawImage(workCanvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+        return trimmedCanvas;
+      }
+
+      // =========================================================================
+      // BUILD SUBSECTION BADGE GALLERY UI & PRELOAD ALL 13 BADGES
+      // =========================================================================
+      function buildBadgeGalleryUI() {
+        badgeGalleryContainer.innerHTML = '';
+
+        BADGE_GROUPS.forEach((group) => {
+          const sectionEl = document.createElement('div');
+
+          const headingEl = document.createElement('div');
+          headingEl.className = 'flex items-center justify-between mb-2';
+          headingEl.innerHTML = `
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500">${group.section}</h3>
+            <span class="text-[11px] text-gray-400 font-medium">${group.items.length} ${group.items.length === 1 ? 'badge' : 'badges'}</span>
+          `;
+          sectionEl.appendChild(headingEl);
+
+          const gridEl = document.createElement('div');
+          gridEl.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2';
+
+          group.items.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.badgeId = item.id;
+            btn.className =
+              'badge-select-card group flex flex-col items-center p-2 rounded-lg border border-gray-200 bg-white hover:border-[#0078D4]/60 hover:bg-gray-50/80 transition text-center';
+
+            btn.innerHTML = `
+              <div class="w-full h-14 rounded-md badge-thumb-checker flex items-center justify-center p-1.5 overflow-hidden mb-1.5 relative">
+                <img
+                  id="thumb-img-${item.id}"
+                  src="${item.url}"
+                  alt="${item.name}"
+                  class="max-h-full max-w-full object-contain transition-transform duration-150 group-hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
+              <span class="text-[11px] font-semibold text-gray-800 leading-tight line-clamp-2">${item.name}</span>
+            `;
+
+            btn.addEventListener('click', () => {
+              selectBadge(item.id);
+            });
+
+            gridEl.appendChild(btn);
+          });
+
+          sectionEl.appendChild(gridEl);
+          badgeGalleryContainer.appendChild(sectionEl);
+        });
+
+        syncBadgeGallerySelectionUI();
+      }
+
+      function syncBadgeGallerySelectionUI() {
+        const cards = badgeGalleryContainer.querySelectorAll('.badge-select-card');
+        cards.forEach((card) => {
+          if (card.dataset.badgeId === state.selectedBadgeId) {
+            card.classList.add('badge-card-selected');
+          } else {
+            card.classList.remove('badge-card-selected');
+          }
+        });
+
+        if (state.selectedBadgeId === null) {
+          selectNoneBadgeBtn.className =
+            'px-2.5 py-1 text-xs font-semibold rounded-md border border-[#0078D4] bg-[#EFF6FC] text-[#0078D4] transition';
+          badgeControlsCard.classList.add('opacity-45', 'pointer-events-none');
+          activeBadgePill.textContent = 'No Badge Selected';
+          activeBadgePill.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-gray-100 text-gray-500';
+        } else {
+          selectNoneBadgeBtn.className =
+            'px-2.5 py-1 text-xs font-semibold rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 transition';
+          badgeControlsCard.classList.remove('opacity-45', 'pointer-events-none');
+          const meta = BADGE_MAP[state.selectedBadgeId];
+          activeBadgePill.textContent = meta ? `${meta.name} (${meta.section})` : 'Badge Active';
+          activeBadgePill.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-[#EFF6FC] text-[#0078D4]';
+        }
+      }
+
+      function preloadAllBadges() {
+        state.loadedBadgeCount = 0;
+
+        Object.values(BADGE_MAP).forEach((item) => {
+          fetchCorsSafeImage(
+            item.url,
+            function (loadedImg) {
+              const trimmed = trimTransparentBounds(loadedImg);
+              let thumbDataUrl = '';
+              try {
+                thumbDataUrl = trimmed.toDataURL('image/png');
+              } catch (_) {}
+
+              state.badgeCache[item.id] = {
+                canvas: trimmed,
+                width: trimmed.width,
+                height: trimmed.height,
+                error: false
+              };
+
+              // Replace thumbnail preview with tightly-trimmed image so small badges appear crisp & large in the selector
+              if (thumbDataUrl) {
+                const thumbImg = document.getElementById(`thumb-img-${item.id}`);
+                if (thumbImg) thumbImg.src = thumbDataUrl;
+              }
+
+              state.loadedBadgeCount++;
+              updateBadgePreloadStatus();
+
+              // Re-apply active snap once selected badge finishes trimming so corner padding is pixel-accurate
+              if (item.id === state.selectedBadgeId) {
+                if (state.activeSnap && state.activeSnap !== 'custom') {
+                  applySnapPosition(state.activeSnap, false);
+                }
+                renderCanvas();
+              }
+            },
+            function () {
+              state.badgeCache[item.id] = { error: true };
+              state.loadedBadgeCount++;
+              updateBadgePreloadStatus();
+            }
+          );
+        });
+      }
+
+      function updateBadgePreloadStatus() {
+        if (state.loadedBadgeCount >= TOTAL_BADGES_COUNT) {
+          badgePreloadStatus.textContent = `${TOTAL_BADGES_COUNT} badges ready`;
+          badgePreloadStatus.className = 'text-xs text-emerald-600 font-semibold';
+        } else {
+          badgePreloadStatus.textContent = `Trimming ${state.loadedBadgeCount}/${TOTAL_BADGES_COUNT}...`;
+          badgePreloadStatus.className = 'text-xs text-[#0078D4] font-medium';
+        }
+      }
+
+      function selectBadge(badgeId) {
+        state.selectedBadgeId = badgeId;
+        syncBadgeGallerySelectionUI();
+
+        if (badgeId !== null) {
+          // Keep current snap preset cleanly padded if active, otherwise clamp inside canvas
+          if (state.activeSnap && state.activeSnap !== 'custom') {
+            applySnapPosition(state.activeSnap, false);
+          } else {
+            syncFinePositionSlidersUI();
+          }
+        }
+        updateDimensionsReadout();
+        renderCanvas();
+      }
+
+      // =========================================================================
+      // BADGE GEOMETRY, QUICK SNAP PRESETS & EDGE PADDING
+      // =========================================================================
+      function getActiveBadgeRenderBox() {
+        if (!state.selectedBadgeId) return null;
+        const entry = state.badgeCache[state.selectedBadgeId];
+        if (!entry || entry.error || !entry.canvas) return null;
+
+        // Compute badge dimensions based on badgeHeightPct of 1080px frame height
+        // Cap width at 86% of canvas width for ultra-wide horizontal banners so they never overflow
+        let targetH = CANVAS_HEIGHT * (state.badgeHeightPct / 100);
+        const aspect = entry.width / entry.height;
+        let targetW = targetH * aspect;
+
+        const maxAllowedW = CANVAS_WIDTH * 0.88;
+        if (targetW > maxAllowedW) {
+          targetW = maxAllowedW;
+          targetH = targetW / aspect;
+        }
+
+        const left = state.badgeX - targetW / 2;
+        const top = state.badgeY - targetH / 2;
+
+        return {
+          canvas: entry.canvas,
+          width: targetW,
+          height: targetH,
+          left: left,
+          top: top,
+          right: left + targetW,
+          bottom: top + targetH,
+          centerX: state.badgeX,
+          centerY: state.badgeY,
+          aspect: aspect
+        };
+      }
+
+      function applySnapPosition(snapKey, shouldRender = true) {
+        state.activeSnap = snapKey;
+        syncSnapButtonsUI();
+
+        const box = getActiveBadgeRenderBox();
+        const halfW = box ? box.width / 2 : 150;
+        const halfH = box ? box.height / 2 : 150;
+        const pad = state.edgePaddingPx;
+
+        if (snapKey === 'top-left') {
+          state.badgeX = pad + halfW;
+          state.badgeY = pad + halfH;
+        } else if (snapKey === 'top-center') {
+          state.badgeX = CANVAS_WIDTH / 2;
+          state.badgeY = pad + halfH;
+        } else if (snapKey === 'top-right') {
+          state.badgeX = CANVAS_WIDTH - pad - halfW;
+          state.badgeY = pad + halfH;
+        } else if (snapKey === 'center') {
+          state.badgeX = CANVAS_WIDTH / 2;
+          state.badgeY = CANVAS_HEIGHT / 2;
+        } else if (snapKey === 'bottom-left') {
+          state.badgeX = pad + halfW;
+          state.badgeY = CANVAS_HEIGHT - pad - halfH;
+        } else if (snapKey === 'bottom-center') {
+          state.badgeX = CANVAS_WIDTH / 2;
+          state.badgeY = CANVAS_HEIGHT - pad - halfH;
+        } else if (snapKey === 'bottom-right') {
+          state.badgeX = CANVAS_WIDTH - pad - halfW;
+          state.badgeY = CANVAS_HEIGHT - pad - halfH;
+        }
+
+        syncFinePositionSlidersUI();
+        updateDimensionsReadout();
+        if (shouldRender) renderCanvas();
+      }
+
+      function syncSnapButtonsUI() {
+        activeSnapLabel.textContent = SNAP_LABELS[state.activeSnap] || 'Custom';
+
+        snapPosBtns.forEach((btn) => {
+          const isPrimaryCorner = ['top-left', 'top-right', 'bottom-left', 'bottom-right'].includes(btn.dataset.snap);
+          const baseSpacing = isPrimaryCorner
+            ? 'snap-pos-btn px-2.5 py-2 text-xs font-semibold rounded-md border transition flex items-center justify-center gap-1.5'
+            : 'snap-pos-btn px-2 py-1.5 text-xs font-semibold rounded-md border transition';
+
+          if (btn.dataset.snap === state.activeSnap) {
+            btn.className = `${baseSpacing} border-[#cde4f7] bg-[#EFF6FC] text-[#0078D4]`;
+          } else {
+            btn.className = `${baseSpacing} border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700`;
+          }
+        });
+      }
+
+      function syncFinePositionSlidersUI() {
+        const roundedX = Math.round(state.badgeX);
+        const roundedY = Math.round(state.badgeY);
+        badgePosXSlider.value = Math.max(0, Math.min(CANVAS_WIDTH, roundedX));
+        badgePosYSlider.value = Math.max(0, Math.min(CANVAS_HEIGHT, roundedY));
+        badgePosXValue.textContent = `${roundedX}px`;
+        badgePosYValue.textContent = `${roundedY}px`;
+      }
+
+      function updateDimensionsReadout() {
+        const box = getActiveBadgeRenderBox();
+        if (box) {
+          badgeDimensionsReadout.textContent = `Badge: ${Math.round(box.width)} × ${Math.round(box.height)} px • Canvas: 1920 × 1080`;
+        } else {
+          badgeDimensionsReadout.textContent = 'Canvas: 1920 × 1080';
+        }
+      }
+
+      // =========================================================================
+      // BACKGROUND IMAGE LOADING & FRAMING
+      // =========================================================================
+      function applyLoadedBackground(img, sourceLabel) {
+        state.bgImage = img;
+        const scaleX = CANVAS_WIDTH / img.naturalWidth;
+        const scaleY = CANVAS_HEIGHT / img.naturalHeight;
+        state.bgCoverScale = Math.max(scaleX, scaleY);
+
+        fillBackgroundFrame();
+
+        bgScaleSlider.disabled = false;
+        fillFrameBtn.disabled = false;
+        fitFrameBtn.disabled = false;
+        clearImageBtn.disabled = false;
+
+        imageStatusBadge.textContent = `${img.naturalWidth} × ${img.naturalHeight} (${sourceLabel})`;
+        imageStatusBadge.className = 'text-xs text-[#0078D4] font-semibold';
+        renderCanvas();
+      }
+
+      function fillBackgroundFrame() {
+        if (!state.bgImage) return;
+        const scaleX = CANVAS_WIDTH / state.bgImage.naturalWidth;
+        const scaleY = CANVAS_HEIGHT / state.bgImage.naturalHeight;
+        state.bgCoverScale = Math.max(scaleX, scaleY);
+        state.bgScale = state.bgCoverScale;
+        state.bgX = CANVAS_WIDTH / 2;
+        state.bgY = CANVAS_HEIGHT / 2;
+        syncBgScaleSliderUI();
+        renderCanvas();
+      }
+
+      function fitBackgroundFrame() {
+        if (!state.bgImage) return;
+        const scaleX = CANVAS_WIDTH / state.bgImage.naturalWidth;
+        const scaleY = CANVAS_HEIGHT / state.bgImage.naturalHeight;
+        state.bgScale = Math.min(scaleX, scaleY);
+        state.bgX = CANVAS_WIDTH / 2;
+        state.bgY = CANVAS_HEIGHT / 2;
+        syncBgScaleSliderUI();
+        renderCanvas();
+      }
+
+      function clearBackgroundImage() {
+        state.bgImage = null;
+        bgScaleSlider.disabled = true;
+        bgScaleSlider.value = 100;
+        bgScaleValue.textContent = '100%';
+        fillFrameBtn.disabled = true;
+        fitFrameBtn.disabled = true;
+        clearImageBtn.disabled = true;
+        fileInput.value = '';
+        imageStatusBadge.textContent = 'Placeholder Backdrop';
+        imageStatusBadge.className = 'text-xs text-gray-400 font-medium';
+        hideUrlFeedback();
+        renderCanvas();
+      }
+
+      function syncBgScaleSliderUI() {
+        if (!state.bgImage) return;
+        const pct = Math.round((state.bgScale / state.bgCoverScale) * 100);
+        bgScaleSlider.value = Math.max(10, Math.min(400, pct));
+        bgScaleValue.textContent = `${pct}%`;
+      }
+
+      function loadImageFromFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showUrlFeedback('Please select a valid JPG, PNG, or WebP image file.', 'error');
+          return;
+        }
+        hideUrlFeedback();
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            applyLoadedBackground(img, 'Uploaded');
+          };
+          img.onerror = function () {
+            showUrlFeedback('Could not decode the selected image file.', 'error');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function loadImageFromUrl(rawUrl) {
+        const trimmed = (rawUrl || '').trim();
+        if (!trimmed) {
+          showUrlFeedback('Please enter a direct image URL first.', 'error');
+          return;
+        }
+
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(trimmed);
+        } catch (err) {
+          showUrlFeedback('Invalid URL format. Include https:// at the start.', 'error');
+          return;
+        }
+
+        loadUrlBtn.disabled = true;
+        loadUrlBtnText.textContent = 'Loading...';
+        showUrlFeedback('Fetching image...', 'info');
+
+        fetchCorsSafeImage(
+          parsedUrl.href,
+          function (loadedImg, usedProxy) {
+            loadUrlBtn.disabled = false;
+            loadUrlBtnText.textContent = 'Load URL';
+            if (usedProxy) {
+              showUrlFeedback('Image loaded via CORS-safe proxy (ready for JPG export).', 'success');
+              applyLoadedBackground(loadedImg, 'Proxied URL');
+            } else {
+              showUrlFeedback('Image loaded directly.', 'success');
+              applyLoadedBackground(loadedImg, 'URL');
+            }
+          },
+          function () {
+            loadUrlBtn.disabled = false;
+            loadUrlBtnText.textContent = 'Load URL';
+            showUrlFeedback('Unable to load image from that URL. Verify it points directly to a public JPG/PNG/WebP.', 'error');
+          }
+        );
+      }
+
+      // =========================================================================
+      // CORE 1920 x 1080 CANVAS RENDERING ENGINE
+      // =========================================================================
+      /**
+       * Renders the 1920x1080 scene.
+       * @param {boolean} forExport - When true, hides interactive selection outlines/handles
+       *                              and omits placeholder helper text.
+       */
+      function renderCanvas(forExport = false) {
+        ctx.save();
+
+        // 1. Base Backdrop
+        if (state.bgImage) {
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+          const drawW = state.bgImage.naturalWidth * state.bgScale;
+          const drawH = state.bgImage.naturalHeight * state.bgScale;
+          const drawX = state.bgX - drawW / 2;
+          const drawY = state.bgY - drawH / 2;
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(state.bgImage, drawX, drawY, drawW, drawH);
+        } else {
+          // Sophisticated neutral dark studio gradient so white & dark badges are immediately legible on initial load
+          const grad = ctx.createLinearGradient(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+          grad.addColorStop(0, '#1e293b');
+          grad.addColorStop(0.5, '#0f172a');
+          grad.addColorStop(1, '#111827');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+          if (!forExport) {
+            // Subtle rule-of-thirds editorial guide lines + prompt when no image is loaded yet
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(CANVAS_WIDTH / 3, 0);
+            ctx.lineTo(CANVAS_WIDTH / 3, CANVAS_HEIGHT);
+            ctx.moveTo((CANVAS_WIDTH * 2) / 3, 0);
+            ctx.lineTo((CANVAS_WIDTH * 2) / 3, CANVAS_HEIGHT);
+            ctx.moveTo(0, CANVAS_HEIGHT / 3);
+            ctx.lineTo(CANVAS_WIDTH, CANVAS_HEIGHT / 3);
+            ctx.moveTo(0, (CANVAS_HEIGHT * 2) / 3);
+            ctx.lineTo(CANVAS_WIDTH, (CANVAS_HEIGHT * 2) / 3);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = "600 32px 'Segoe UI', 'Open Sans', sans-serif";
+            ctx.fillText('Drop, paste, or load a 16:9 background image', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 16);
+            ctx.font = "400 22px 'Segoe UI', 'Open Sans', sans-serif";
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.fillText('Previewing selected endorsement badge at 1920 × 1080', CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 26);
+          }
+        }
+
+        // 2. Render Selected Tightly-Trimmed Endorsement Badge
+        const box = getActiveBadgeRenderBox();
+        if (box) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          if (state.badgeShadowEnabled && state.badgeShadowIntensity > 0) {
+            const ratio = state.badgeShadowIntensity / 100;
+            ctx.shadowColor = `rgba(0, 0, 0, ${(ratio * 0.78).toFixed(3)})`;
+            ctx.shadowBlur = Math.round(6 + ratio * 32);
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = Math.round(2 + ratio * 10);
+          }
+
+          ctx.drawImage(box.canvas, box.left, box.top, box.width, box.height);
+          ctx.restore();
+
+          // 3. Subtle Interactive Selection Box & Corner Resize Handles (Preview ONLY, NEVER in Exported JPG!)
+          const showHandles =
+            !forExport &&
+            (state.dragMode === 'move-badge' ||
+              state.dragMode === 'scale-badge' ||
+              (state.hoverTarget && state.hoverTarget !== 'bg'));
+
+          if (showHandles) {
+            ctx.save();
+            ctx.strokeStyle = '#0078D4';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 6]);
+            ctx.strokeRect(box.left, box.top, box.width, box.height);
+            ctx.setLineDash([]);
+
+            const handleRadius = 13;
+            const corners = [
+              { key: 'handle-nw', x: box.left, y: box.top },
+              { key: 'handle-ne', x: box.right, y: box.top },
+              { key: 'handle-sw', x: box.left, y: box.bottom },
+              { key: 'handle-se', x: box.right, y: box.bottom }
+            ];
+
+            corners.forEach((c) => {
+              const isHovered = state.hoverTarget === c.key || state.activeHandle === c.key;
+              ctx.beginPath();
+              ctx.arc(c.x, c.y, isHovered ? handleRadius + 3 : handleRadius, 0, Math.PI * 2);
+              ctx.fillStyle = isHovered ? '#0078D4' : '#FFFFFF';
+              ctx.fill();
+              ctx.lineWidth = 3.5;
+              ctx.strokeStyle = isHovered ? '#FFFFFF' : '#0078D4';
+              ctx.stroke();
+            });
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // DIRECT CANVAS HIT-TESTING, BADGE DRAGGING, CORNER SCALING & BG PANNING
+      // =========================================================================
+      function clientToCanvasPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = CANVAS_WIDTH / rect.width;
+        const scaleY = CANVAS_HEIGHT / rect.height;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY,
+          scaleX,
+          scaleY
+        };
+      }
+
+      function hitTestCanvas(cx, cy) {
+        const box = getActiveBadgeRenderBox();
+        if (box) {
+          // Generous hit radius in 1920x1080 space (~28px) so corner handles feel effortless on desktop & touch
+          const HANDLE_HIT_RADIUS = 30;
+          const corners = [
+            { key: 'handle-nw', x: box.left, y: box.top },
+            { key: 'handle-ne', x: box.right, y: box.top },
+            { key: 'handle-sw', x: box.left, y: box.bottom },
+            { key: 'handle-se', x: box.right, y: box.bottom }
+          ];
+
+          for (let i = 0; i < corners.length; i++) {
+            const dx = cx - corners[i].x;
+            const dy = cy - corners[i].y;
+            if (Math.hypot(dx, dy) <= HANDLE_HIT_RADIUS) {
+              return corners[i].key;
+            }
+          }
+
+          if (cx >= box.left && cx <= box.right && cy >= box.top && cy <= box.bottom) {
+            return 'badge';
+          }
+        }
+
+        return state.bgImage ? 'bg' : null;
+      }
+
+      function updateCanvasCursor(target) {
+        if (state.dragMode === 'move-badge' || state.dragMode === 'pan-bg') {
+          canvas.style.cursor = 'grabbing';
+          return;
+        }
+        if (target === 'handle-nw' || target === 'handle-se') {
+          canvas.style.cursor = 'nwse-resize';
+        } else if (target === 'handle-ne' || target === 'handle-sw') {
+          canvas.style.cursor = 'nesw-resize';
+        } else if (target === 'badge') {
+          canvas.style.cursor = 'move';
+        } else if (target === 'bg') {
+          canvas.style.cursor = 'grab';
+        } else {
+          canvas.style.cursor = 'default';
+        }
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        const pt = clientToCanvasPoint(e.clientX, e.clientY);
+        const hit = hitTestCanvas(pt.x, pt.y);
+
+        state.pointerStartX = pt.x;
+        state.pointerStartY = pt.y;
+
+        if (hit && hit.startsWith('handle-')) {
+          const box = getActiveBadgeRenderBox();
+          if (!box) return;
+          state.dragMode = 'scale-badge';
+          state.activeHandle = hit;
+          state.startBadgeHeightPct = state.badgeHeightPct;
+
+          // Anchor opposite corner so proportional scaling feels natural
+          if (hit === 'handle-nw') {
+            state.anchorCornerX = box.right;
+            state.anchorCornerY = box.bottom;
+          } else if (hit === 'handle-ne') {
+            state.anchorCornerX = box.left;
+            state.anchorCornerY = box.bottom;
+          } else if (hit === 'handle-sw') {
+            state.anchorCornerX = box.right;
+            state.anchorCornerY = box.top;
+          } else {
+            state.anchorCornerX = box.left;
+            state.anchorCornerY = box.top;
+          }
+
+          state.startCornerDist = Math.max(20, Math.hypot(pt.x - state.anchorCornerX, pt.y - state.anchorCornerY));
+          state.activeSnap = 'custom';
+          syncSnapButtonsUI();
+          canvas.setPointerCapture(e.pointerId);
+          updateCanvasCursor(hit);
+          renderCanvas();
+        } else if (hit === 'badge') {
+          state.dragMode = 'move-badge';
+          state.startBadgeX = state.badgeX;
+          state.startBadgeY = state.badgeY;
+          state.activeSnap = 'custom';
+          syncSnapButtonsUI();
+          canvas.setPointerCapture(e.pointerId);
+          updateCanvasCursor(hit);
+          renderCanvas();
+        } else if (hit === 'bg' && state.bgImage) {
+          state.dragMode = 'pan-bg';
+          state.startBgX = state.bgX;
+          state.startBgY = state.bgY;
+          canvas.setPointerCapture(e.pointerId);
+          updateCanvasCursor(hit);
+          renderCanvas();
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        const pt = clientToCanvasPoint(e.clientX, e.clientY);
+
+        if (!state.dragMode) {
+          const prevHover = state.hoverTarget;
+          state.hoverTarget = hitTestCanvas(pt.x, pt.y);
+          updateCanvasCursor(state.hoverTarget);
+          if (prevHover !== state.hoverTarget) {
+            renderCanvas();
+          }
+          return;
+        }
+
+        if (state.dragMode === 'move-badge') {
+          const dx = pt.x - state.pointerStartX;
+          const dy = pt.y - state.pointerStartY;
+          state.badgeX = Math.max(0, Math.min(CANVAS_WIDTH, state.startBadgeX + dx));
+          state.badgeY = Math.max(0, Math.min(CANVAS_HEIGHT, state.startBadgeY + dy));
+          syncFinePositionSlidersUI();
+          renderCanvas();
+        } else if (state.dragMode === 'scale-badge') {
+          const currentDist = Math.max(15, Math.hypot(pt.x - state.anchorCornerX, pt.y - state.anchorCornerY));
+          const scaleRatio = currentDist / state.startCornerDist;
+          const nextPct = Math.max(8, Math.min(75, state.startBadgeHeightPct * scaleRatio));
+
+          state.badgeHeightPct = Math.round(nextPct * 2) / 2;
+          badgeSizeSlider.value = state.badgeHeightPct;
+          badgeSizeValue.textContent = `${state.badgeHeightPct}%`;
+
+          // Re-position badge center relative to opposite anchored corner
+          const entry = state.badgeCache[state.selectedBadgeId];
+          if (entry && entry.canvas) {
+            let newH = CANVAS_HEIGHT * (state.badgeHeightPct / 100);
+            const aspect = entry.width / entry.height;
+            let newW = newH * aspect;
+            if (newW > CANVAS_WIDTH * 0.88) {
+              newW = CANVAS_WIDTH * 0.88;
+              newH = newW / aspect;
+            }
+
+            if (state.activeHandle === 'handle-nw') {
+              state.badgeX = state.anchorCornerX - newW / 2;
+              state.badgeY = state.anchorCornerY - newH / 2;
+            } else if (state.activeHandle === 'handle-ne') {
+              state.badgeX = state.anchorCornerX + newW / 2;
+              state.badgeY = state.anchorCornerY - newH / 2;
+            } else if (state.activeHandle === 'handle-sw') {
+              state.badgeX = state.anchorCornerX - newW / 2;
+              state.badgeY = state.anchorCornerY + newH / 2;
+            } else if (state.activeHandle === 'handle-se') {
+              state.badgeX = state.anchorCornerX + newW / 2;
+              state.badgeY = state.anchorCornerY + newH / 2;
+            }
+          }
+
+          syncFinePositionSlidersUI();
+          updateDimensionsReadout();
+          renderCanvas();
+        } else if (state.dragMode === 'pan-bg' && state.bgImage) {
+          const dx = pt.x - state.pointerStartX;
+          const dy = pt.y - state.pointerStartY;
+          state.bgX = state.startBgX + dx;
+          state.bgY = state.startBgY + dy;
+          renderCanvas();
+        }
+      });
+
+      function endPointerInteraction(e) {
+        if (!state.dragMode) return;
+        state.dragMode = null;
+        state.activeHandle = null;
+        try {
+          if (e && e.pointerId !== undefined) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+
+        if (e && e.clientX !== undefined) {
+          const pt = clientToCanvasPoint(e.clientX, e.clientY);
+          state.hoverTarget = hitTestCanvas(pt.x, pt.y);
+        } else {
+          state.hoverTarget = null;
+        }
+        updateCanvasCursor(state.hoverTarget);
+        renderCanvas();
+      }
+
+      canvas.addEventListener('pointerup', endPointerInteraction);
+      canvas.addEventListener('pointercancel', endPointerInteraction);
+      canvas.addEventListener('pointerleave', function () {
+        if (!state.dragMode && state.hoverTarget !== null) {
+          state.hoverTarget = null;
+          updateCanvasCursor(null);
+          renderCanvas();
+        }
+      });
+
+      // Context-Aware Mouse Wheel: scales badge when hovering over badge (or holding Shift), otherwise zooms background
+      canvas.addEventListener(
+        'wheel',
+        function (e) {
+          const pt = clientToCanvasPoint(e.clientX, e.clientY);
+          const hit = hitTestCanvas(pt.x, pt.y);
+          const overBadge = hit === 'badge' || (hit && hit.startsWith('handle-'));
+
+          if ((overBadge || e.shiftKey) && state.selectedBadgeId) {
+            e.preventDefault();
+            const step = e.deltaY < 0 ? 1.5 : -1.5;
+            const nextPct = Math.max(8, Math.min(75, state.badgeHeightPct + step));
+            state.badgeHeightPct = Math.round(nextPct * 2) / 2;
+            badgeSizeSlider.value = state.badgeHeightPct;
+            badgeSizeValue.textContent = `${state.badgeHeightPct}%`;
+
+            if (state.activeSnap && state.activeSnap !== 'custom') {
+              applySnapPosition(state.activeSnap, false);
+            }
+            updateDimensionsReadout();
+            renderCanvas();
+          } else if (state.bgImage) {
+            e.preventDefault();
+            const zoomFactor = e.deltaY < 0 ? 1.05 : 0.95;
+            const minScale = state.bgCoverScale * 0.1;
+            const maxScale = state.bgCoverScale * 4.0;
+            const nextScale = Math.max(minScale, Math.min(maxScale, state.bgScale * zoomFactor));
+
+            const ratio = nextScale / state.bgScale;
+            const cx = CANVAS_WIDTH / 2;
+            const cy = CANVAS_HEIGHT / 2;
+            state.bgX = cx + (state.bgX - cx) * ratio;
+            state.bgY = cy + (state.bgY - cy) * ratio;
+            state.bgScale = nextScale;
+
+            syncBgScaleSliderUI();
+            renderCanvas();
+          }
+        },
+        { passive: false }
+      );
+
+      // =========================================================================
+      // UI CONTROLS EVENT LISTENERS
+      // =========================================================================
+
+      // Upload Dropzone, Canvas Stage Drop & File Input
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadImageFromFile(e.target.files[0]);
+        }
+      });
+
+      [dropZone, canvasStageDrop].forEach((zone) => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropZone.classList.add('dropzone-active');
+        });
+        zone.addEventListener('dragleave', () => {
+          dropZone.classList.remove('dropzone-active');
+        });
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('dropzone-active');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            loadImageFromFile(e.dataTransfer.files[0]);
+          }
+        });
+      });
+
+      // Global Clipboard Paste (Ctrl+V / Cmd+V)
+      window.addEventListener('paste', (e) => {
+        if (!e.clipboardData || !e.clipboardData.items) return;
+        for (let i = 0; i < e.clipboardData.items.length; i++) {
+          const item = e.clipboardData.items[i];
+          if (item.type.startsWith('image/')) {
+            const blob = item.getAsFile();
+            if (blob) {
+              e.preventDefault();
+              loadImageFromFile(blob);
+              showUrlFeedback('Image pasted from clipboard.', 'success');
+              break;
+            }
+          }
+        }
+      });
+
+      // Hosted URL Loader
+      loadUrlBtn.addEventListener('click', () => loadImageFromUrl(imageUrlInput.value));
+      imageUrlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          loadImageFromUrl(imageUrlInput.value);
+        }
+      });
+
+      // Background Framing Controls
+      bgScaleSlider.addEventListener('input', () => {
+        if (!state.bgImage) return;
+        const pct = parseFloat(bgScaleSlider.value);
+        const nextScale = state.bgCoverScale * (pct / 100);
+        const ratio = nextScale / state.bgScale;
+        const cx = CANVAS_WIDTH / 2;
+        const cy = CANVAS_HEIGHT / 2;
+        state.bgX = cx + (state.bgX - cx) * ratio;
+        state.bgY = cy + (state.bgY - cy) * ratio;
+        state.bgScale = nextScale;
+        bgScaleValue.textContent = `${Math.round(pct)}%`;
+        renderCanvas();
+      });
+
+      fillFrameBtn.addEventListener('click', fillBackgroundFrame);
+      fitFrameBtn.addEventListener('click', fitBackgroundFrame);
+      clearImageBtn.addEventListener('click', clearBackgroundImage);
+
+      // Select "None" Badge Toggle
+      selectNoneBadgeBtn.addEventListener('click', () => {
+        if (state.selectedBadgeId === null) {
+          selectBadge('editors-choice');
+        } else {
+          selectBadge(null);
+        }
+      });
+
+      // Suggested Quick-Snap Position Buttons
+      snapPosBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applySnapPosition(btn.dataset.snap, true);
+        });
+      });
+
+      // Badge Size Slider & Reset
+      badgeSizeSlider.addEventListener('input', () => {
+        state.badgeHeightPct = parseFloat(badgeSizeSlider.value);
+        badgeSizeValue.textContent = `${state.badgeHeightPct}%`;
+        // Keep edge padding exact if currently snapped to a corner/edge preset
+        if (state.activeSnap && state.activeSnap !== 'custom') {
+          applySnapPosition(state.activeSnap, false);
+        }
+        updateDimensionsReadout();
+        renderCanvas();
+      });
+
+      resetBadgeSizeBtn.addEventListener('click', () => {
+        state.badgeHeightPct = DEFAULT_BADGE_HEIGHT_PCT;
+        badgeSizeSlider.value = DEFAULT_BADGE_HEIGHT_PCT;
+        badgeSizeValue.textContent = `${DEFAULT_BADGE_HEIGHT_PCT}%`;
+        if (state.activeSnap && state.activeSnap !== 'custom') {
+          applySnapPosition(state.activeSnap, false);
+        }
+        updateDimensionsReadout();
+        renderCanvas();
+      });
+
+      // Edge Padding Slider (dynamically updates badge position while snapped; if custom, snaps to nearest or keeps ready)
+      edgePaddingSlider.addEventListener('input', () => {
+        state.edgePaddingPx = parseInt(edgePaddingSlider.value, 10);
+        edgePaddingValue.textContent = `${state.edgePaddingPx}px`;
+        if (state.activeSnap && state.activeSnap !== 'custom') {
+          applySnapPosition(state.activeSnap, false);
+        }
+        renderCanvas();
+      });
+
+      // Fine X / Y Sliders
+      badgePosXSlider.addEventListener('input', () => {
+        state.badgeX = parseInt(badgePosXSlider.value, 10);
+        badgePosXValue.textContent = `${state.badgeX}px`;
+        state.activeSnap = 'custom';
+        syncSnapButtonsUI();
+        renderCanvas();
+      });
+
+      badgePosYSlider.addEventListener('input', () => {
+        state.badgeY = parseInt(badgePosYSlider.value, 10);
+        badgePosYValue.textContent = `${state.badgeY}px`;
+        state.activeSnap = 'custom';
+        syncSnapButtonsUI();
+        renderCanvas();
+      });
+
+      // Subtle Badge Drop Shadow Controls
+      badgeShadowToggle.addEventListener('change', () => {
+        state.badgeShadowEnabled = badgeShadowToggle.checked;
+        badgeShadowSlider.disabled = !state.badgeShadowEnabled;
+        badgeShadowSlider.classList.toggle('opacity-40', !state.badgeShadowEnabled);
+        renderCanvas();
+      });
+
+      badgeShadowSlider.addEventListener('input', () => {
+        state.badgeShadowIntensity = parseInt(badgeShadowSlider.value, 10);
+        badgeShadowValue.textContent = `${state.badgeShadowIntensity}%`;
+        renderCanvas();
+      });
+
+      // Reset All Badge Placement & Scale
+      resetBadgeTransformBtn.addEventListener('click', () => {
+        state.badgeHeightPct = DEFAULT_BADGE_HEIGHT_PCT;
+        state.edgePaddingPx = DEFAULT_EDGE_PADDING;
+        state.badgeShadowEnabled = true;
+        state.badgeShadowIntensity = 35;
+
+        badgeSizeSlider.value = state.badgeHeightPct;
+        badgeSizeValue.textContent = `${state.badgeHeightPct}%`;
+        edgePaddingSlider.value = state.edgePaddingPx;
+        edgePaddingValue.textContent = `${state.edgePaddingPx}px`;
+        badgeShadowToggle.checked = true;
+        badgeShadowSlider.disabled = false;
+        badgeShadowSlider.classList.remove('opacity-40');
+        badgeShadowSlider.value = state.badgeShadowIntensity;
+        badgeShadowValue.textContent = `${state.badgeShadowIntensity}%`;
+
+        applySnapPosition('top-right', true);
+      });
+
+      // JPG Quality Slider
+      jpgQualitySlider.addEventListener('input', () => {
+        state.jpgQualityPct = parseInt(jpgQualitySlider.value, 10);
+        jpgQualityValue.textContent = `${state.jpgQualityPct}%`;
+      });
+
+      // =========================================================================
+      // EXPORT & GITHUB PAGES STANDALONE HTML PACKAGING
+      // =========================================================================
+      function buildExportFilename(ext) {
+        const badgeSlug = state.selectedBadgeId || 'image';
+        return `wc-badge-${badgeSlug}.${ext}`;
+      }
+
+      function estimateDataUrlBytes(dataUrl) {
+        const idx = dataUrl.indexOf(',') + 1;
+        return Math.ceil(((dataUrl.length - idx) * 3) / 4);
+      }
+
+      function formatSize(bytes) {
+        if (bytes >= 1024 * 1024) {
+          return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+        return `${Math.round(bytes / 1024)} KB`;
+      }
+
+      function triggerDownload(dataUrl, filename) {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      downloadJpgBtn.addEventListener('click', () => {
+        try {
+          // Render clean export pass without selection box or placeholder text
+          renderCanvas(true);
+          const quality = state.jpgQualityPct / 100;
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const byteSize = estimateDataUrlBytes(dataUrl);
+          const filename = buildExportFilename('jpg');
+
+          // Restore interactive preview overlay
+          renderCanvas(false);
+
+          triggerDownload(dataUrl, filename);
+          showExportFeedback(`Downloaded ${filename} (1920 × 1080 JPG • ${formatSize(byteSize)} at ${state.jpgQualityPct}% quality)`);
+        } catch (err) {
+          renderCanvas(false);
+          showExportFeedback('Export failed due to cross-origin image restrictions. Try re-loading the URL or uploading the image locally.', true);
+        }
+      });
+
+      copyImageBtn.addEventListener('click', () => {
+        try {
+          renderCanvas(true);
+          canvas.toBlob((blob) => {
+            renderCanvas(false);
+            if (!blob) {
+              showExportFeedback('Could not generate image for clipboard.', true);
+              return;
+            }
+            if (navigator.clipboard && window.ClipboardItem) {
+              navigator.clipboard
+                .write([new ClipboardItem({ 'image/png': blob })])
+                .then(() => {
+                  copyImageBtnText.textContent = 'Copied!';
+                  showExportFeedback('1920 × 1080 image copied to clipboard.');
+                  setTimeout(() => {
+                    copyImageBtnText.textContent = 'Copy Image';
+                  }, 2000);
+                })
+                .catch(() => {
+                  showExportFeedback('Clipboard copy blocked by browser permissions — use Download JPG instead.', true);
+                });
+            } else {
+              showExportFeedback('Clipboard image API unavailable — use Download JPG instead.', true);
+            }
+          }, 'image/png');
+        } catch (err) {
+          renderCanvas(false);
+          showExportFeedback('Could not copy image due to cross-origin restrictions.', true);
+        }
+      });
+
+      // Download clean standalone HTML ready for windowscentraltools.github.io/badge-embed.html
+      downloadHtmlToolBtn.addEventListener('click', () => {
+        const clone = document.documentElement.cloneNode(true);
+
+        // Clean runtime-generated gallery DOM & transient status badges so fresh loads initialize cleanly
+        const clonedGallery = clone.querySelector('#badgeGalleryContainer');
+        if (clonedGallery) clonedGallery.innerHTML = '';
+
+        const clonedUrlFb = clone.querySelector('#urlFeedback');
+        if (clonedUrlFb) {
+          clonedUrlFb.textContent = '';
+          clonedUrlFb.className = 'hidden mt-1.5 text-xs font-medium rounded px-2.5 py-1.5';
+        }
+        const clonedExportFb = clone.querySelector('#exportFeedback');
+        if (clonedExportFb) {
+          clonedExportFb.textContent = '';
+          clonedExportFb.className = 'hidden mt-2.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2.5 py-1.5';
+        }
+        const clonedImgBadge = clone.querySelector('#imageStatusBadge');
+        if (clonedImgBadge) {
+          clonedImgBadge.textContent = 'Placeholder Backdrop';
+          clonedImgBadge.className = 'text-xs text-gray-400 font-medium';
+        }
+        const clonedPreloadStatus = clone.querySelector('#badgePreloadStatus');
+        if (clonedPreloadStatus) {
+          clonedPreloadStatus.textContent = 'Loading badges...';
+          clonedPreloadStatus.className = 'text-xs text-gray-400 font-medium';
+        }
+        const clonedCanvas = clone.querySelector('#embedCanvas');
+        if (clonedCanvas) {
+          clonedCanvas.removeAttribute('style');
+          clonedCanvas.className = 'rounded-sm';
+        }
+        ['#bgScaleSlider', '#fillFrameBtn', '#fitFrameBtn', '#clearImageBtn'].forEach((sel) => {
+          const el = clone.querySelector(sel);
+          if (el) el.setAttribute('disabled', '');
+        });
+
+        const htmlSource = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, 'badge-embed.html');
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      });
+
+      // =========================================================================
+      // INITIALIZE APPLICATION
+      // =========================================================================
+      buildBadgeGalleryUI();
+      applySnapPosition('top-right', false);
+      renderCanvas(false);
+      preloadAllBadges();
+    })();
+  </script>
+</body>
+</html>
