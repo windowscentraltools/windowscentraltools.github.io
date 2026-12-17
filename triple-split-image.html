@@ -81,6 +81,14 @@
             gap: 10px;
             min-width: 130px;
         }
+        .line-thickness-control {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 130px;
+            font-size: 0.9em;
+        }
+        .line-thickness-control input { width: 100%; }
         button {
             background-color: #0056b3;
             color: white;
@@ -163,6 +171,10 @@
         <div class="center-controls">
             <button id="btnSwapLine">⤡ Swap Wedge</button>
             <button id="btnShiftImg">⇄ Shift Images</button>
+            <div class="line-thickness-control">
+                <label for="lineThickness">Line thickness: <output id="lineThicknessValue">20 px</output></label>
+                <input type="range" id="lineThickness" min="1" max="100" step="1" value="20">
+            </div>
         </div>
 
         <div class="control-group" id="right-controls">
@@ -196,6 +208,8 @@
         const canvas = document.getElementById('splitCanvas');
         const ctx = canvas.getContext('2d');
         const canvasContainer = document.getElementById('canvas-container');
+        const lineThicknessInput = document.getElementById('lineThickness');
+        const lineThicknessValue = document.getElementById('lineThicknessValue');
 
         let imgLeft = { img: null, x: 0, y: 0, trueX: 0, trueY: 0, scale: 1, rotation: 0, loaded: false };
         let imgMid = { img: null, x: 0, y: 0, trueX: 0, trueY: 0, scale: 1, rotation: 0, loaded: false };
@@ -292,7 +306,7 @@
             let extXR = (extY / h) * (botR - topR);
 
             ctx.strokeStyle = '#ffffff'; 
-            ctx.lineWidth = 20 * (w / 1920); 
+            ctx.lineWidth = Number(lineThicknessInput.value) * (w / 1920);
 
             ctx.beginPath();
             ctx.moveTo(topL - extXL, -extY); 
@@ -430,6 +444,11 @@
             draw();
         });
 
+        lineThicknessInput.addEventListener('input', () => {
+            lineThicknessValue.value = `${lineThicknessInput.value} px`;
+            draw();
+        });
+
         document.getElementById('btnShiftImg').addEventListener('click', () => {
             const tempImg = imgRight.img;
             const tempLoaded = imgRight.loaded;
@@ -547,30 +566,5 @@
     </script>
 
 
-</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"><template shadowrootmode="open"><style>
-      div.grammarly-desktop-integration {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-        -moz-user-select: none;
-        -webkit-user-select: none;
-        -ms-user-select:none;
-        user-select:none;
-      }
-
-      div.grammarly-desktop-integration:before {
-        content: attr(data-content);
-      }
-
-      @media print {
-        :host {
-          display: none !important;
-        }
-      }
-    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>
+</body>
+</html>
