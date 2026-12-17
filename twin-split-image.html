@@ -78,6 +78,13 @@
             align-items: center;
             gap: 10px;
         }
+        .line-thickness-control {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 180px;
+            font-size: 0.9em;
+        }
         button {
             background-color: #0056b3;
             color: white;
@@ -145,6 +152,10 @@
         <div class="center-controls">
             <button id="btnSwapLine">⤡ Swap Line Angle</button>
             <button id="btnSwapImg">⇄ Swap Images</button>
+            <div class="line-thickness-control">
+                <label for="lineThickness">Divider thickness: <output id="lineThicknessValue">40 px</output></label>
+                <input type="range" id="lineThickness" min="1" max="100" step="1" value="40">
+            </div>
         </div>
 
         <div class="control-group" id="right-controls">
@@ -178,6 +189,8 @@
         const canvas = document.getElementById('splitCanvas');
         const ctx = canvas.getContext('2d');
         const canvasContainer = document.getElementById('canvas-container');
+        const lineThicknessInput = document.getElementById('lineThickness');
+        const lineThicknessValue = document.getElementById('lineThicknessValue');
 
         let imgLeft = { img: new Image(), x: 0, y: 0, trueX: 0, trueY: 0, scale: 1, rotation: 0, loaded: false };
         let imgRight = { img: new Image(), x: 0, y: 0, trueX: 0, trueY: 0, scale: 1, rotation: 0, loaded: false };
@@ -295,7 +308,7 @@
             ctx.moveTo(topSplitX - extX, -extY); 
             ctx.lineTo(bottomSplitX + extX, canvas.height + extY); 
             ctx.strokeStyle = '#ffffff'; 
-            ctx.lineWidth = 40; 
+            ctx.lineWidth = Number(lineThicknessInput.value);
             ctx.stroke();
         }
 
@@ -408,6 +421,11 @@
 
         document.getElementById('btnSwapLine').addEventListener('click', () => {
             lineDirection = lineDirection === 'tl-br' ? 'tr-bl' : 'tl-br';
+            draw();
+        });
+
+        lineThicknessInput.addEventListener('input', () => {
+            lineThicknessValue.value = `${lineThicknessInput.value} px`;
             draw();
         });
 
@@ -539,30 +557,5 @@
     </script>
 
 
-</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"><template shadowrootmode="open"><style>
-      div.grammarly-desktop-integration {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-        -moz-user-select: none;
-        -webkit-user-select: none;
-        -ms-user-select:none;
-        user-select:none;
-      }
-
-      div.grammarly-desktop-integration:before {
-        content: attr(data-content);
-      }
-
-      @media print {
-        :host {
-          display: none !important;
-        }
-      }
-    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>
+</body>
+</html>
