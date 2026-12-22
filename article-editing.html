@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows Central AI Prompts: Article Edits</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wc-blue: #0078D4;
+      --wc-blue-hover: #0067B8;
+      --wc-blue-light: #EFF6FC;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Open Sans', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: #f3f4f6;
+      color: #1f2937;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .prompt-disclosure > summary {
+      list-style: none;
+    }
+
+    .prompt-disclosure > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .prompt-disclosure[open] > summary {
+      border-color: #cde4f7;
+      background-color: #f8fbff;
+    }
+
+    .prompt-disclosure[open] .disclosure-icon {
+      transform: rotate(180deg);
+    }
+
+    .prompt-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: 'Segoe UI', 'Open Sans', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#0078D4] flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="3" width="8.2" height="8.2" rx="1.2" />
+            <rect x="12.8" y="3" width="8.2" height="8.2" rx="1.2" />
+            <rect x="3" y="12.8" width="8.2" height="8.2" rx="1.2" />
+            <rect x="12.8" y="12.8" width="8.2" height="8.2" rx="1.2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight leading-tight">
+            Windows Central AI Prompts: Article Edits
+          </h1>
+          <p class="text-xs text-gray-500 font-medium">
+            Expand a prompt to review and copy it
+          </p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#EFF6FC] text-[#0078D4] border border-[#cde4f7]">
+        3 Prompts
+      </span>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6">
+    <div class="mb-5">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-gray-700">Article Editing Prompts</h2>
+      <p class="mt-1 text-sm text-gray-500">Choose a prompt below.</p>
+    </div>
+
+    <section class="space-y-3" aria-label="Article editing prompts">
+      <details class="prompt-disclosure bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+        <summary class="flex items-center justify-between gap-3 p-4 cursor-pointer hover:bg-gray-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0078D4]">
+          <span class="text-sm font-semibold text-gray-800">News (Vanilla preview)</span>
+          <svg class="disclosure-icon w-4 h-4 text-gray-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+          </svg>
+        </summary>
+        <div class="border-t border-gray-100 p-4 sm:p-5">
+          <pre id="prompt-1" class="prompt-text text-sm leading-relaxed text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-4">Check this draft preview for an editorialized Windows Central news article and suggest any better headlines, straplines or copy changes that humanize the content and sound less like a boring press release re-blog. We like to use personable language where we can, as long as it's authentic, so avoid overloading our readers with generic language. Use TL;DR summaries where possible, they can be great add-ons that make things more interesting. We should have at least 2–3 backlinks to internal Windows Central content per article, with ideally one appearing in the first two paragraphs. These backlinks should always be to a story, an earlier report, review, guide, or explainer, not a generic tag page. Context is important for these anchor texts. Ask: “Would a reader actually click this?” If not, cut it. Links for each target should appear only once, the first time it comes up. External links to other sites should go to primary sources, such as a Microsoft support document, the official blog post, or the original report, with a polite credit to whichever other outlet might have had the scoop. We should never lead with an external link if we can avoid it, instead opening with our own context first, then citing the source later. We preferably wouldn't end with an external link either. The last link should keep readers on Windows Central, like a related guide or “what to do next” implication. Anchor text for internal and external links should be 2–5 descriptive words like “Microsoft’s support document,” not “here,” and definitely not a single letter. Don’t manually link brands, platforms or common terms (Xbox, Steam, Capcom, JRPG) unless the page you’re linking to adds something. For a link density rule of thumb, we should have no more than 2–3 hyperlinks appearing in any paragraph. Before publishing, every Windows Central writer should ask: Is there at least one internal link up top? Is anything linked twice? Does every link have a reason to be there?  Finally, suggest headline overrides for these networks: Google Discover, MSN, Apple News, Pinterest, Yahoo, X (Formerly Twitter). Then, suggest a Tweet to share the article with.</pre>
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" class="copy-prompt-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-[#0078D4] hover:bg-[#0067B8] active:bg-[#005a9e] rounded-lg transition shadow-sm" data-prompt-target="prompt-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+              </svg>
+              Copy Prompt
+            </button>
+            <span class="copy-status text-xs font-medium" aria-live="polite"></span>
+          </div>
+        </div>
+      </details>
+
+      <details class="prompt-disclosure bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+        <summary class="flex items-center justify-between gap-3 p-4 cursor-pointer hover:bg-gray-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0078D4]">
+          <span class="text-sm font-semibold text-gray-800">News (CMS from clipboard)</span>
+          <svg class="disclosure-icon w-4 h-4 text-gray-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+          </svg>
+        </summary>
+        <div class="border-t border-gray-100 p-4 sm:p-5">
+          <pre id="prompt-2" class="prompt-text text-sm leading-relaxed text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</pre>
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" class="copy-prompt-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-[#0078D4] hover:bg-[#0067B8] active:bg-[#005a9e] rounded-lg transition shadow-sm" data-prompt-target="prompt-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+              </svg>
+              Copy Prompt
+            </button>
+            <span class="copy-status text-xs font-medium" aria-live="polite"></span>
+          </div>
+        </div>
+      </details>
+
+      <details class="prompt-disclosure bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+        <summary class="flex items-center justify-between gap-3 p-4 cursor-pointer hover:bg-gray-50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0078D4]">
+          <span class="text-sm font-semibold text-gray-800">Deals (WIP)</span>
+          <svg class="disclosure-icon w-4 h-4 text-gray-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+          </svg>
+        </summary>
+        <div class="border-t border-gray-100 p-4 sm:p-5">
+          <pre id="prompt-3" class="prompt-text text-sm leading-relaxed text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-4">Work in progress.</pre>
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" class="copy-prompt-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-[#0078D4] hover:bg-[#0067B8] active:bg-[#005a9e] rounded-lg transition shadow-sm" data-prompt-target="prompt-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+              </svg>
+              Copy Prompt
+            </button>
+            <span class="copy-status text-xs font-medium" aria-live="polite"></span>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="mt-auto border-t border-gray-200 bg-white py-3.5 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto text-xs text-gray-500">
+      Windows Central Editorial Utility
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+
+    document.querySelectorAll('.copy-prompt-btn').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const prompt = document.getElementById(button.dataset.promptTarget);
+        const status = button.parentElement.querySelector('.copy-status');
+        status.className = 'copy-status text-xs font-medium';
+
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) {
+            throw new Error('Clipboard access is unavailable in this browser context.');
+          }
+          await navigator.clipboard.writeText(prompt.textContent.trim());
+          status.textContent = 'Prompt copied to clipboard.';
+          status.classList.add('text-emerald-700');
+        } catch (error) {
+          status.textContent = 'Could not copy the prompt. Check clipboard permissions and try again.';
+          status.classList.add('text-red-700');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
